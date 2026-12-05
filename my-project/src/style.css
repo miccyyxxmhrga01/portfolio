@@ -1019,6 +1019,9 @@ h2 {
 }
 
 .row-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 0;
   border: 0;
   background: none;
@@ -1032,8 +1035,24 @@ h2 {
   color: var(--accent-text);
 }
 
+.row-arrow {
+  transition: transform 0.2s var(--ease);
+}
+
+.row-link:hover .row-arrow {
+  transform: translateX(4px);
+}
+
 .more-projects {
   margin-top: 48px;
+}
+
+.more-projects .row-meta {
+  margin-bottom: 4px;
+}
+
+.more-projects .tags {
+  margin-top: 12px;
 }
 
 @media (max-width: 599.98px) {
@@ -1045,8 +1064,9 @@ h2 {
 /* ───────────── Projects: fanned-out cards ───────────── */
 .stack {
   display: grid;
-  place-items: center;
-  padding: 12px 0;
+  justify-items: center;
+  align-items: stretch;
+  padding: 24px 0;
 }
 
 .card {
@@ -1096,6 +1116,7 @@ h2 {
 .card[data-pos='1'] > *,
 .card[data-pos='2'] > * {
   opacity: 0.5;
+  pointer-events: none;
 }
 
 .stack:hover .card[data-pos='1'] {
@@ -1171,7 +1192,8 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 4px;
+  margin-top: auto;
+  padding-top: 4px;
 }
 
 .tags {

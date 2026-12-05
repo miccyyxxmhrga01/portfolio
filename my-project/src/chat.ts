@@ -20,13 +20,13 @@ const answers: Answer[] = [
   ...(projects.length
     ? [
         {
-          question: `Tell me about ${shortTitle(projects[0].title)}`,
+          question: projects.length > 1 ? 'What projects have you built?' : `Tell me about ${shortTitle(projects[0].title)}`,
           keywords: ['project', 'portfolio', 'made', 'built', ...projects.map((p) => shortTitle(p.title).toLowerCase())],
           answer: () =>
             projects
               .map(
                 (p) =>
-                  `${p.title}${p.status ? ` (${p.status.toLowerCase()})` : ''}: ${p.summary} Built with ${p.tech.join(', ')}.${p.liveUrl ? ` Try it: ${p.liveUrl}` : ''}`,
+                  `${p.title}${p.status ? ` (${p.status.toLowerCase()})` : ''}: ${p.summary} Built with ${p.tech.join(', ')}.${p.liveUrl ? ` Try it: ${p.liveUrl}` : p.codeUrl ? ` Code: ${p.codeUrl}` : ''}`,
               )
               .join('\n\n'),
         },
@@ -103,7 +103,7 @@ function portfolioFacts() {
     'Projects:',
     ...projects.map(
       (p) =>
-        `- ${p.title} [${[p.category, p.year, p.status].filter(Boolean).join(', ')}]: ${p.description} Highlights: ${(p.highlights ?? []).join('; ')}. Tech: ${p.tech.join(', ')}.${p.liveUrl ? ` Link: ${p.liveUrl}` : ''}`,
+        `- ${p.title} [${[p.category, p.year, p.status].filter(Boolean).join(', ')}]: ${p.description} Highlights: ${(p.highlights ?? []).join('; ')}. Tech: ${p.tech.join(', ')}.${p.liveUrl ? ` Link: ${p.liveUrl}` : ''}${p.codeUrl ? ` Code: ${p.codeUrl}` : ''}`,
     ),
     'Services:',
     ...services.map((s) => `- ${s.title}: ${s.text}`),

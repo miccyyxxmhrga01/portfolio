@@ -1,6 +1,6 @@
 # Mic Dahryl Caybin | Portfolio
 
-My personal portfolio as a web and mobile developer from Tagbilaran City, Philippines. It brings together my projects, skills, services, and ways to get in touch.
+My personal portfolio as a web and mobile developer from Sikatuna, Bohol, Philippines. It brings together my projects, skills, services, and ways to get in touch.
 
 ## Features
 

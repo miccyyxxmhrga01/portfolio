@@ -251,6 +251,11 @@ function factsRow() {
 // One project card. The first three projects are fanned out like a hand of cards.
 function projectCard(p: Project, index: number) {
   const logo = p.logo ? `<img src="${esc(p.logo)}" alt="" loading="lazy">` : esc(p.title[0] ?? '')
+  const primaryLink = p.liveUrl
+    ? `<a class="btn btn-primary btn-sm" href="${esc(p.liveUrl)}" target="_blank" rel="noopener noreferrer">${esc(p.liveLabel ?? 'View live site')} ${icon('arrowUpRight')}</a>`
+    : p.codeUrl
+      ? `<a class="btn btn-primary btn-sm" href="${esc(p.codeUrl)}" target="_blank" rel="noopener noreferrer">${icon('github')} Source code</a>`
+      : ''
 
   return `
     <article class="card spot" data-pos="${index}">
@@ -265,11 +270,7 @@ function projectCard(p: Project, index: number) {
       <p class="card-text">${esc(p.summary)}</p>
       <ul class="tags">${p.tech.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
       <div class="card-actions">
-        ${
-          p.liveUrl
-            ? `<a class="btn btn-primary btn-sm" href="${esc(p.liveUrl)}" target="_blank" rel="noopener noreferrer">${esc(p.liveLabel ?? 'View live site')} ${icon('arrowUpRight')}</a>`
-            : ''
-        }
+        ${primaryLink}
         <button type="button" class="btn btn-ghost btn-sm" data-project="${index}">Details<span class="sr-only">: ${esc(p.title)}</span></button>
       </div>
     </article>`
@@ -293,8 +294,10 @@ function work(num: string) {
             <li class="row reveal">
               <span class="row-num">${esc(p.year ?? '')}</span>
               <div>
-                <h3><button type="button" class="row-link" data-project="${i + 3}">${esc(p.title)}</button></h3>
+                <p class="project-meta row-meta">${esc(p.category)}</p>
+                <h3><button type="button" class="row-link" data-project="${i + 3}">${esc(p.title)} <span class="row-arrow" aria-hidden="true">→</span></button></h3>
                 <p>${esc(p.summary)}</p>
+                <ul class="tags">${p.tech.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
               </div>
             </li>`,
             )

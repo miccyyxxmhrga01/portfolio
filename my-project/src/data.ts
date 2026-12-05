@@ -9,7 +9,7 @@ import type { IconName } from './icons.ts'
 export const profile = {
   name: 'Mic Dahryl Caybin',
   role: 'Web & Mobile Developer',
-  location: 'Tagbilaran City, Philippines',
+  location: 'Sikatuna, Bohol, Philippines',
 
   // Shows the green "Available for new projects" badge. Set to false when you're fully booked.
   available: true,
@@ -21,9 +21,9 @@ export const profile = {
     'I turn ideas into web and mobile apps that work well, run fast, and are accessible and easy for everyone to use.',
 
   about: [
-    'I’m Mic Dahryl, a 3rd-year Computer Science student from Tagbilaran City, Philippines. I’ve been coding since my first year in college, and I’m still learning something new with every project.',
+    'I’m Mic Dahryl, a 3rd-year Computer Science student from Sikatuna, Bohol, Philippines. I’ve been coding since my first year in college, and I’m still learning something new with every project.',
     'I enjoy building web apps. What I like most is taking an idea and making it real: functional, efficient, accessible and easy to use.',
-    'Right now I’m building SPOT, a campus talent app for Bohol Island State University. If you have an idea you want to bring to life, I’d love to hear about it.',
+    'I’ve built apps like SPOT for campus talent showcasing, Univia for campus organization management, and Axis, an offline-first AI voice assistant. If you have an idea you want to bring to life, I’d love to hear about it.',
   ],
 
   // Put your photo in the public/ folder (for example public/me.jpg) and write '/me.jpg'.
@@ -57,7 +57,7 @@ export const profile = {
 export const facts: Fact[] = [
   { icon: 'code', value: 'Web & Mobile', label: 'Developer' },
   { icon: 'graduation', value: 'Computer Science', label: '3rd-year student' },
-  { icon: 'mapPin', value: 'Tagbilaran City', label: 'Philippines' },
+  { icon: 'mapPin', value: 'Sikatuna, Bohol', label: 'Philippines' },
 ]
 
 // Numbers shown in the same strip, after the facts. Nothing shows while this list is empty.
@@ -69,17 +69,24 @@ export const stats: Stat[] = []
 // Shown as the "Stack" chips in the About section.
 export const skills: string[] = [
   'Kotlin',
-  'Supabase',
-  'Firebase',
   'Jetpack Compose',
   'Android',
-  'Figma',
+  'React',
+  'TypeScript',
+  'JavaScript',
   'HTML',
   'CSS',
-  'JavaScript',
+  'Vite',
+  'Supabase',
+  'Firebase',
   'Cloudinary',
   'Python',
+  'FastAPI',
+  'Flask',
   'TensorFlow',
+  'Java',
+  'Three.js',
+  'Figma',
 ]
 
 // Your projects. Add new ones to this list as you finish them (copy SPOT's block as a starting point).
@@ -100,7 +107,7 @@ export const projects: Project[] = [
     summary:
       'An Android app where students at Bohol Island State University show their talents, join events and connect with each other.',
     description:
-      'SPOT is a social app made for the BISU campus. Students share photos, videos and stories of their talents, find events and communities, and message each other. I’m building it with Kotlin and Jetpack Compose, using Supabase for accounts, the database and real-time chat, and Cloudinary for photos and videos.',
+      'SPOT is a social app made for the BISU campus. Students share photos, videos and stories of their talents, find events and communities, and message each other. Built with Kotlin and Jetpack Compose, using Supabase for accounts, the database and real-time chat, and Cloudinary for photos and videos.',
     highlights: [
       'Posts, reels and stories with photo and video editing',
       'Real-time messaging and push notifications',
@@ -111,10 +118,139 @@ export const projects: Project[] = [
     tech: ['Kotlin', 'Jetpack Compose', 'Supabase', 'Firebase', 'Cloudinary', 'TensorFlow'],
     liveUrl: 'https://spot-bisu.web.app',
     liveLabel: 'Get the app',
+    codeUrl: 'https://github.com/miccyyxxmhrga01/SPOT-App',
     device: 'phone',
     hue: 45,
     logo: '/projects/spot-logo.png',
-    status: 'In progress',
+  },
+  {
+    title: 'Univia: Campus Organization Platform',
+    category: 'Mobile & Web App',
+    year: '2026',
+    summary:
+      'An Android and web platform for BISU Balilihan campus organizations, unifying organization discovery, membership applications, document signing, and academic-year renewals.',
+    description:
+      'Univia brings campus organizations together for students, officers, and coordinators at BISU Balilihan. Students discover chapters with smart matching, submit membership requests, view QR Student IDs, and message their organizations, while officers and coordinators manage posts, files, PDF document signing, and renewals across native Android and React web apps.',
+    highlights: [
+      'Native Android app (Kotlin) paired with a mobile-first React + TypeScript web app',
+      'Dedicated workspaces for students, organization officers, and campus coordinators',
+      'Smart organization matching, custom membership forms, and live request tracking',
+      'PDF document signing with attestations, exports, and folder-organized file libraries',
+      'QR Student IDs, chapter chat, real-time notifications, and Ask Univia AI support',
+    ],
+    tech: ['Kotlin', 'React', 'TypeScript', 'Supabase', 'Firebase', 'Cloudinary'],
+    liveUrl: 'https://univia-app-sigma.vercel.app',
+    liveLabel: 'Get the app',
+    codeUrl: 'https://github.com/miccyyxxmhrga01/univia-app',
+    device: 'phone',
+    hue: 265,
+    logo: '/projects/univia-logo.png',
+  },
+  {
+    title: 'Axis: Offline AI Voice Assistant',
+    category: 'Desktop & AI App',
+    year: '2026',
+    summary:
+      'A Windows voice assistant with a glowing 3D talking orb that runs offline using local speech recognition, neural voices, and Gemma 3.',
+    description:
+      'Axis (formerly Nexa) is a voice-first desktop AI assistant whose language model, speech recognition, and neural voices run locally on Windows with no internet required. When online, it can also search the web or connect to Groq, Gemini, and Claude, while showing weather, tables, and code in a hologram-style HUD.',
+    highlights: [
+      'Wake-word voice conversation ("Hey Axis") with a reactive 3D particle orb',
+      'Offline-first AI stack powered by Ollama (Gemma 3), faster-whisper, and Piper/Kokoro voices',
+      'Hologram-style on-screen HUD for weather, live clock, comparison tables, and code blocks',
+      'Voice PC commands to launch apps, open websites, and control music or volume',
+      'Standalone Windows installer (AxisSetup.exe) built in C# alongside a FastAPI server',
+    ],
+    tech: ['Python', 'FastAPI', 'JavaScript', 'Ollama', 'Whisper', 'C#'],
+    codeUrl: 'https://github.com/miccyyxxmhrga01/nexa-ai',
+    hue: 195,
+    logo: '/projects/axis-logo.png',
+  },
+  {
+    title: 'SPOT AI: Visual Talent Tagging API',
+    category: 'Machine Learning',
+    year: '2026',
+    summary:
+      'A TensorFlow image classifier and Flask REST API built for SPOT to recognize 14 campus visual talent categories from photos.',
+    description:
+      'The computer-vision service behind SPOT’s automatic talent tagging. Built with TensorFlow, scikit-learn, and Flask, it analyzes uploaded still images across 14 visual talent classes—including music instruments, art, dance, culinary, sports, photography, and coding—while filtering out everyday campus photos.',
+    highlights: [
+      '14 visual classes spanning music, art, dance, culinary, sports, photography, and coding',
+      'End-to-end pipeline with dataset auditing, training, evaluation, prediction, and REST API scripts',
+      'Dedicated "other" class prevents ordinary campus photos from receiving forced talent tags',
+      'Served with Flask and Gunicorn for straightforward integration with the SPOT Android app',
+    ],
+    tech: ['Python', 'TensorFlow', 'Flask', 'scikit-learn', 'NumPy'],
+    codeUrl: 'https://github.com/miccyyxxmhrga01/spot-ai-api',
+    hue: 35,
+  },
+  {
+    title: 'Caybin Dream House: 3D VPython Model',
+    category: '3D Graphics',
+    year: '2026',
+    summary:
+      'An interactive furnished two-storey 3D house built with VPython, complete with room cameras, daylight/golden-hour lighting, and a recessed pool.',
+    description:
+      'A two-storey architectural 3D scene built directly with Python’s VPython API and paired with an offline HTML/CSS control interface. Visitors can orbit freely, switch to interior room cameras, toggle the roof, and change lighting between daylight and golden hour—backed by 13 automated unit tests.',
+    highlights: [
+      'Furnished two-storey model with floor-to-ceiling glazing, oak entrance, balcony, and recessed pool',
+      'Room camera presets, roof visibility toggle, and daylight / golden-hour lighting switch',
+      'Pure Python 3D scene and HTTP server with zero custom JavaScript',
+      '13 unittest checks verifying geometry alignment, camera clearance, and form endpoints',
+    ],
+    tech: ['Python', 'VPython', 'HTML', 'CSS'],
+    codeUrl: 'https://github.com/miccyyxxmhrga01/3d-vpython-',
+    hue: 155,
+  },
+  {
+    title: 'Crystal Heart: WebGL Shader Animation',
+    category: 'Creative Web',
+    year: '2026',
+    summary:
+      'An interactive 3D WebGL particle animation built with Three.js, GSAP, and custom GLSL shaders with music playback.',
+    description:
+      'A creative coding experiment using Three.js, GSAP, and custom GLSL vertex and fragment shaders to animate a shimmering 3D crystal heart particle field in the browser, paired with an interactive music toggle.',
+    highlights: [
+      '1,500+ animated 3D particles driven by custom GLSL vertex and fragment shaders',
+      'Built with Three.js, GLTFLoader, and GSAP transitions',
+      'Interactive audio toggle and full-viewport responsive WebGL canvas',
+    ],
+    tech: ['JavaScript', 'Three.js', 'WebGL', 'GLSL', 'GSAP', 'HTML', 'CSS'],
+    codeUrl: 'https://github.com/miccyyxxmhrga01/Animation',
+    hue: 330,
+  },
+  {
+    title: 'Flower For You: CSS Night-Sky Scene',
+    category: 'Creative Web',
+    year: '2026',
+    summary:
+      'A single-file HTML and CSS animated night-sky flower scene with twinkling stars and layered botanical motion.',
+    description:
+      'A lightweight creative web showcase crafted inside a single self-contained HTML file using custom CSS gradients, a starlit backdrop, and layered flower animations—with zero external libraries or build tools.',
+    highlights: [
+      'Zero-dependency single-file HTML and CSS animation',
+      'Layered night-sky gradients, starfield, and smooth botanical keyframe motion',
+    ],
+    tech: ['HTML', 'CSS'],
+    codeUrl: 'https://github.com/miccyyxxmhrga01/flowr',
+    hue: 295,
+  },
+  {
+    title: 'Code Practice: Algorithms & Graphics Lab',
+    category: 'CS & Graphics',
+    year: '2026',
+    summary:
+      'A collection of Python and Java computer science exercises spanning data structures, algorithms, Pygame mini-games, and VPython 3D scenes.',
+    description:
+      'A personal computer science coding lab featuring algorithm and data-structure implementations in Python and Java alongside interactive graphics experiments built with Pygame and VPython, including solar system models, 3D city/highway scenes, and arcade prototypes.',
+    highlights: [
+      'Algorithm and data-structure practice in Python and Java',
+      'Interactive Pygame 2D prototypes including Pong, Paint, Catch, and Bounce',
+      '3D VPython scenes including solar system, city, and highway simulations',
+    ],
+    tech: ['Python', 'Java', 'Pygame', 'VPython'],
+    codeUrl: 'https://github.com/miccyyxxmhrga01/code-practice',
+    hue: 210,
   },
 ]
 
