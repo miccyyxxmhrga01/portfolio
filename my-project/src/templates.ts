@@ -286,6 +286,21 @@ function work(num: string) {
       ${sectionHead(num, 'projects', 'My projects', 'Open a project to see what it does and the tech behind it.', count)}
       <div class="stack reveal">${fanned.map((p, i) => projectCard(p, i)).join('')}</div>
       ${
+        fanned.length > 1
+          ? `<div class="stack-tabs reveal" role="group" aria-label="Featured projects">
+          ${fanned
+            .map(
+              (p, i) => `
+            <button type="button" class="stack-tab${i === 0 ? ' is-active' : ''}" data-card-index="${i}" aria-pressed="${i === 0 ? 'true' : 'false'}">
+              ${p.logo ? `<img src="${esc(p.logo)}" alt="" width="20" height="20">` : ''}
+              <span>${esc(p.title.split(':')[0])}</span>
+            </button>`,
+            )
+            .join('')}
+        </div>`
+          : ''
+      }
+      ${
         rest.length
           ? `<ul class="rows more-projects">
           ${rest

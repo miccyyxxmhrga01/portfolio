@@ -1211,6 +1211,51 @@ h2 {
   font: 500 12.5px var(--font-mono);
 }
 
+.stack-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.stack-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font: 500 14px/1.2 var(--font);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background 0.2s,
+    transform 0.2s var(--ease);
+}
+
+.stack-tab img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.stack-tab:hover {
+  color: var(--text);
+  border-color: rgba(167, 139, 250, 0.45);
+  transform: translateY(-1px);
+}
+
+.stack-tab.is-active {
+  border-color: rgba(167, 139, 250, 0.55);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
 /* "In progress" badge */
 .status {
   display: inline-flex;

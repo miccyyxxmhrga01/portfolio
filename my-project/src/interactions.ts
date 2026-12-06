@@ -385,18 +385,36 @@ function initSpotlight() {
 // Clicking a card at the back, or tabbing into it, swaps it to the front.
 function initCardStack() {
   const cards = [...document.querySelectorAll<HTMLElement>('.stack .card')]
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.stack-tab')]
   if (cards.length < 2) return
+
+  const syncTabs = (activeCard: HTMLElement) => {
+    const activeIdx = cards.indexOf(activeCard)
+    tabs.forEach((tab) => {
+      const active = Number(tab.dataset.cardIndex) === activeIdx
+      tab.classList.toggle('is-active', active)
+      tab.setAttribute('aria-pressed', String(active))
+    })
+  }
 
   const bringToFront = (card: HTMLElement) => {
     const pos = card.dataset.pos
-    if (!pos || pos === '0') return
-    const front = cards.find((c) => c.dataset.pos === '0')
-    if (front) front.dataset.pos = pos
-    card.dataset.pos = '0'
+    if (pos && pos !== '0') {
+      const front = cards.find((c) => c.dataset.pos === '0')
+      if (front) front.dataset.pos = pos
+      card.dataset.pos = '0'
+    }
+    syncTabs(card)
   }
   cards.forEach((card) => {
     card.addEventListener('click', () => bringToFront(card))
     card.addEventListener('focusin', () => bringToFront(card))
+  })
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const card = cards[Number(tab.dataset.cardIndex)]
+      if (card) bringToFront(card)
+    })
   })
 }
 
