@@ -23,7 +23,7 @@ export const profile = {
   about: [
     'I’m Mic Dahryl, a 3rd-year Computer Science student from Sikatuna, Bohol, Philippines. I’ve been coding since my first year in college, and I’m still learning something new with every project.',
     'I enjoy building web apps. What I like most is taking an idea and making it real: functional, efficient, accessible and easy to use.',
-    'I’ve built apps like SPOT for campus talent showcasing, Univia for campus organization management, and Axis, an offline-first AI voice assistant. If you have an idea you want to bring to life, I’d love to hear about it.',
+    'I’ve built apps like SPOT for campus talent showcasing, Univia for campus organization management, Hiraya for calm daily quotes and time-capsule letters, and Axis, an offline-first AI voice assistant. If you have an idea you want to bring to life, I’d love to hear about it.',
   ],
 
   // Put your photo in the public/ folder (for example public/me.jpg) and write '/me.jpg'.
@@ -76,7 +76,9 @@ export const skills: string[] = [
   'JavaScript',
   'HTML',
   'CSS',
+  'Tailwind CSS',
   'Vite',
+  'PWA',
   'Supabase',
   'Firebase',
   'Cloudinary',
@@ -145,6 +147,29 @@ export const projects: Project[] = [
     device: 'phone',
     hue: 265,
     logo: '/projects/univia-logo.png',
+  },
+  {
+    title: 'Hiraya: Daily Quote & Time-Capsule PWA',
+    category: 'Progressive Web App',
+    year: '2026',
+    summary:
+      'A calm bilingual (English & Tagalog) Progressive Web App delivering one sealed daily quote with a wax-seal reveal, live weather glassmorphism, and letters to your future self.',
+    description:
+      'Hiraya (from "hiraya manawari") is a calm, bilingual English and Tagalog daily reflection and time-capsule PWA crafted with Morning Sky-Blue glassmorphism and soft neumorphism. Instead of endless feeds, users break one sealed envelope each morning for an AI-generated or curated quote, save rare Golden Notes to a Keepsake jar with 9:16 story exports, and lock personal letters to their future self with iOS Web Push reminders.',
+    highlights: [
+      'Press-and-hold 3D wax-seal envelope ritual with rare 1-in-20 Golden Notes',
+      'Bilingual English & Tagalog reflections powered server-side by Gemini 3.5 Flash-Lite with 65 curated fallbacks',
+      'Live blurred Open-Meteo weather sky, nighttime sky mode, and 9:16 Keepsake PNG share cards',
+      'Time-capsule "Letters to Future Me" locked for 30 days, 6 months, 1 year, or custom dates',
+      'Installable iOS & Android PWA with Web Push morning reminders, Supabase RLS sync, and offline support',
+    ],
+    tech: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Supabase', 'Gemini AI', 'PWA'],
+    image: '/projects/hiraya-preview.png',
+    liveUrl: 'https://hiraya-app-xi.vercel.app',
+    liveLabel: 'Open app',
+    codeUrl: 'https://github.com/miccyyxxmhrga01/hiraya-app',
+    hue: 205,
+    logo: '/projects/hiraya-logo.png',
   },
   {
     title: 'Axis: Offline AI Voice Assistant',
