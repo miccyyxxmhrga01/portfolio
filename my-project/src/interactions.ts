@@ -1,447 +1,317 @@
-// Everything that moves or reacts on the page: menu, interactive background, animations, project cards, popup and contact form.
+import {
+  initShowcase,
+  revealHeroTitle,
+  setHeroPage,
+  triggerHeroPulse,
+  type HeroPage,
+} from './showcase.ts'
 import { profile, projects } from './data.ts'
 import { projectModal } from './templates.ts'
+import { initMotion, preparePanelReveals } from './motion.ts'
+import { initCursorLight } from './light.ts'
+import { initIntro } from './intro.ts'
 import { initChat, openChat } from './chat.ts'
 
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+const PAGE_TITLES: Record<HeroPage, string> = {
+  home: profile.name,
+  works: 'Works',
+  lab: 'Lab',
+  about: 'About',
+}
 
-// Set by initMenu; lets other parts of the page close the phone menu.
-let closeMenu = () => {}
+type ResolvedHash = {
+  page: HeroPage | null
+  detailsId?: 'services' | 'process'
+  openContact?: boolean
+}
+
+function resolveHash(hash: string): ResolvedHash {
+  const key = hash.replace(/^#/, '').toLowerCase()
+  if (!key || key === 'home' || key === 'top') return { page: 'home' }
+  if (key === 'works' || key === 'work') return { page: 'works' }
+  if (key === 'lab') return { page: 'lab' }
+  if (key === 'services') return { page: 'lab', detailsId: 'services' }
+  if (key === 'process') return { page: 'lab', detailsId: 'process' }
+  if (key === 'about') return { page: 'about' }
+  if (key === 'contact') return { page: null, openContact: true }
+  return { page: null }
+}
 
 export function initInteractions() {
-  initMenu()
-  initTheme()
+  const initialRoute = resolveHash(location.hash)
+  const initialPage: HeroPage = initialRoute.page ?? 'home'
+  const isHome = initialPage === 'home'
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+  const router = createRouter(initialPage, initialRoute.detailsId)
+  initShowcase(initialPage, !isHome || reduced.matches)
+  initIntro(() => triggerHeroPulse(), instant => revealHeroTitle(instant))
+  initClock()
+  initMotion()
+  initCursorLight()
+  initDialogs(router.getActivePage)
   initChat()
-  initShortcuts()
-  initBackground()
-  initProgress()
-  initTyping()
-  initReveal()
-  initActiveNav()
-  initSpotlight()
-  initCardStack()
-  initModal()
   initCopyEmail()
   initContactForm()
 }
 
-// On phones the sidebar opens as a full-screen menu from the button in the top bar.
-function initMenu() {
-  const button = document.querySelector<HTMLButtonElement>('.menu-btn')
-  if (!button) return
-
-  const setOpen = (open: boolean) => {
-    document.body.classList.toggle('menu-open', open)
-    button.setAttribute('aria-expanded', String(open))
-    button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu')
-  }
-  button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'))
-  document.querySelectorAll('.sidebar a').forEach((link) => link.addEventListener('click', () => setOpen(false)))
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') setOpen(false)
-  })
-  // Close it if the window gets wide enough to show the normal sidebar.
-  window.matchMedia('(min-width: 1024px)').addEventListener('change', () => setOpen(false))
-  closeMenu = () => setOpen(false)
-}
-
-// The system / light / dark buttons in the sidebar. The choice is remembered for the next visit;
-// a small script in index.html applies it before the page appears, so it never flashes the wrong theme.
-function initTheme() {
-  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]')
+function createRouter(initialPage: HeroPage, initialDetailsId?: 'services' | 'process') {
   const root = document.documentElement
+  const header = document.querySelector<HTMLElement>('.mast')
+  const menu = header?.querySelector<HTMLButtonElement>('.menu-btn')
+  const navLinks = [...(header?.querySelectorAll<HTMLAnchorElement>('nav a[data-route]') ?? [])]
+  const routeLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-route]')]
+  const main = document.querySelector<HTMLElement>('main')
+  const hero = document.querySelector<HTMLElement>('.hero')
+  const heroRoles = document.querySelector<HTMLElement>('.hero-roles')
+  const heroSub = document.querySelector<HTMLElement>('.hero-sub')
+  const pageTitle = document.querySelector<HTMLElement>('#page-title')
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-page-panel]')]
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 
-  const apply = (choice: string) => {
-    if (choice === 'light' || choice === 'dark') root.dataset.theme = choice
-    else delete root.dataset.theme
-    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeChoice === choice)))
+  let activePage: HeroPage = initialPage
+  let leaveTimer = 0
+  let enterTimer = 0
+
+  const toggleMenu = (open: boolean) => {
+    if (!header || !menu) return
+    header.classList.toggle('expanded', open)
+    menu.setAttribute('aria-label', open ? 'Close menu' : 'Open menu')
+    menu.setAttribute('aria-expanded', String(open))
   }
 
-  let saved = 'system'
-  try {
-    saved = localStorage.getItem('theme') ?? 'system'
-  } catch {
-    // Storage blocked (private window): just follow the device setting.
+  const updateScroll = () => {
+    header?.classList.toggle('scrolled', window.scrollY > 24)
   }
-  apply(saved)
 
-  buttons.forEach((button) =>
-    button.addEventListener('click', () => {
-      const choice = button.dataset.themeChoice ?? 'system'
-      apply(choice)
-      try {
-        if (choice === 'system') localStorage.removeItem('theme')
-        else localStorage.setItem('theme', choice)
-      } catch {
-        // Not saved, but the theme still changes for this visit.
+  if (header && menu) {
+    menu.addEventListener('click', event => {
+      const opening = !header.classList.contains('expanded')
+      toggleMenu(opening)
+      if (opening && event.detail === 0) navLinks[0]?.focus()
+    })
+    document.addEventListener('click', e => {
+      if (!(e.target instanceof Element && e.target.closest('.menu-btn'))) toggleMenu(false)
+    })
+    header.addEventListener('focusout', e => {
+      if (!header.contains(e.relatedTarget as Node | null)) toggleMenu(false)
+    })
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && header.classList.contains('expanded')) {
+        toggleMenu(false)
+        menu.focus()
       }
-    }),
-  )
-}
-
-// Shortcuts listed in the sidebar: Alt + K opens the chat, Alt + C copies your email,
-// Alt + M jumps to the contact form. The rows in the sidebar are buttons too, so they also work with a click or tap.
-function initShortcuts() {
-  const run = (action: string) => {
-    const button = document.querySelector<HTMLElement>(`[data-shortcut="${action}"]`)
-    if (action === 'chat') {
-      closeMenu()
-      openChat()
-    }
-    if (action === 'copy') copyEmail(button?.querySelector('.shortcut-text') ?? null)
-    if (action === 'message') {
-      closeMenu()
-      // Focus first: focusing after the smooth scroll starts would stop the scroll in Chrome.
-      document.querySelector<HTMLInputElement>('#f-name')?.focus({ preventScroll: true })
-      document.getElementById('contact')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' })
-    }
+    })
+    window.matchMedia('(min-width: 761px)').addEventListener('change', () => toggleMenu(false))
   }
 
-  document.querySelectorAll<HTMLButtonElement>('[data-shortcut]').forEach((button) =>
-    button.addEventListener('click', () => run(button.dataset.shortcut ?? '')),
-  )
-  window.addEventListener('keydown', (e) => {
-    if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
-    // e.code is the physical key, so it also works on Mac (where Alt + C types "ç").
-    const keys: Record<string, string> = { KeyK: 'chat', KeyC: 'copy', KeyM: 'message' }
-    const action = keys[e.code] ?? ''
-    if (!action) return
-    e.preventDefault()
-    run(action)
-  })
-}
+  window.addEventListener('scroll', updateScroll, { passive: true })
+  window.addEventListener('resize', updateScroll)
 
-// Copies your email and briefly shows "Copied!" in the given label.
-async function copyEmail(label: Element | null) {
-  try {
-    await navigator.clipboard.writeText(profile.email)
-  } catch {
-    // Clipboard blocked (old browser or no permission): open the email app instead.
-    window.location.href = `mailto:${profile.email}`
-    return
-  }
-  if (!label) return
-  const original = label.textContent
-  label.textContent = 'Copied!'
-  setTimeout(() => (label.textContent = original), 2000)
-}
+  const syncPage = (
+    page: HeroPage,
+    options: { syncHero: boolean; instantReveal: boolean; detailsId?: 'services' | 'process'; prepareReveals?: boolean },
+  ) => {
+    activePage = page
+    root.classList.toggle('is-home', page === 'home')
+    if (hero) hero.dataset.heroMode = page === 'home' ? 'home' : 'subpage'
+    if (main) main.dataset.page = page
 
-// The interactive background: a grid of dots that glow and move out of the way around the
-// mouse (or a finger), shimmer slowly on their own, and send out a ripple wherever you click.
-function initBackground() {
-  const canvas = document.querySelector<HTMLCanvasElement>('.bg-canvas')
-  const ctx = canvas?.getContext('2d')
-  if (!canvas || !ctx) return
+    let activePanel: HTMLElement | null = null
+    for (const panel of panels) {
+      const match = panel.dataset.pagePanel === page
+      panel.hidden = !match
+      if (match) activePanel = panel
+    }
 
-  const gap = 30 // space between dots
-  const reach = 170 // how far around the mouse the dots react
-  const rippleLife = 1600 // how long a click ripple lasts (ms)
-  const rippleSize = 700 // how far a ripple spreads (px)
+    if (options.prepareReveals && activePanel) {
+      preparePanelReveals(activePanel)
+    }
 
-  type Dot = { x: number; y: number; ox: number; oy: number; glow: number }
-  let dots: Dot[] = []
-  let width = 0
-  let height = 0
-  const pointer = { x: -9999, y: -9999 }
-  const ripples: { x: number; y: number; start: number }[] = []
+    if (heroRoles) heroRoles.hidden = page !== 'home' && page !== 'about'
+    if (heroSub) heroSub.hidden = page !== 'lab'
 
-  const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    width = window.innerWidth
-    height = window.innerHeight
-    canvas.width = Math.round(width * dpr)
-    canvas.height = Math.round(height * dpr)
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    dots = []
-    for (let y = gap / 2; y < height; y += gap) {
-      for (let x = gap / 2; x < width; x += gap) dots.push({ x, y, ox: 0, oy: 0, glow: 0 })
+    if (pageTitle) pageTitle.textContent = PAGE_TITLES[page]
+    document.title =
+      page === 'home' ? `${profile.name} | ${profile.role}` : `${PAGE_TITLES[page]} | ${profile.name}`
+
+    for (const link of navLinks) {
+      if (link.dataset.route === page) link.setAttribute('aria-current', 'page')
+      else link.removeAttribute('aria-current')
+    }
+
+    if (options.detailsId) {
+      const details = document.getElementById(options.detailsId)
+      if (details instanceof HTMLDetailsElement) details.open = true
+    }
+
+    if (page === 'about') {
+      const graph = document.querySelector<HTMLElement>('.scroller')
+      if (graph) graph.scrollLeft = graph.scrollWidth
+    }
+
+    updateScroll()
+
+    if (options.syncHero) {
+      setHeroPage(page, options.instantReveal)
     }
   }
 
-  const draw = (time: number) => {
-    ctx.clearRect(0, 0, width, height)
-    while (ripples.length && time - ripples[0].start > rippleLife) ripples.shift()
-    // Plain dot color comes from the theme (light dots on dark, dark dots on light).
-    const dotColor = getComputedStyle(document.documentElement).getPropertyValue('--dot-rgb').trim() || '255, 255, 255'
+  const navigateTo = (nextPage: HeroPage, detailsId?: 'services' | 'process') => {
+    toggleMenu(false)
 
-    for (const d of dots) {
-      // Where the dot wants to move to, and how bright it wants to be.
-      let tx = 0
-      let ty = 0
-      let target = 0
-
-      const dx = d.x - pointer.x
-      const dy = d.y - pointer.y
-      const dist = Math.hypot(dx, dy)
-      if (dist < reach && dist > 0) {
-        const f = 1 - dist / reach
-        tx += (dx / dist) * f * 18
-        ty += (dy / dist) * f * 18
-        target = f
-      }
-
-      for (const r of ripples) {
-        const age = (time - r.start) / rippleLife // 0 → 1
-        const rx = d.x - r.x
-        const ry = d.y - r.y
-        const rd = Math.hypot(rx, ry) || 1
-        const band = 1 - Math.abs(rd - age * rippleSize) / 50 // 1 on the ring, 0 away from it
-        if (band > 0) {
-          const f = band * (1 - age)
-          tx += (rx / rd) * f * 12
-          ty += (ry / rd) * f * 12
-          target = Math.max(target, f)
+    if (nextPage === activePage && !leaveTimer) {
+      if (detailsId) {
+        const details = document.getElementById(detailsId)
+        if (details instanceof HTMLDetailsElement) {
+          details.open = true
+          details.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'nearest' })
         }
+      } else if (window.scrollY > 0) {
+        window.scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' })
       }
-
-      // Ease toward the target so the movement looks smooth.
-      d.ox += (tx - d.ox) * 0.12
-      d.oy += (ty - d.oy) * 0.12
-      d.glow += (target - d.glow) * 0.12
-
-      // A slow diagonal shimmer, so the background is alive even when nothing happens.
-      const wave = reduceMotion ? 0.5 : (Math.sin(time * 0.0012 - (d.x + d.y) * 0.008) + 1) / 2
-      const alpha = 0.06 + wave * 0.06 + d.glow * 0.8
-
-      if (d.glow > 0.03) {
-        // Glowing dots go from purple on the left to cyan on the right.
-        const t = d.x / width
-        const r = Math.round(167 + (34 - 167) * t)
-        const g = Math.round(139 + (211 - 139) * t)
-        const b = Math.round(250 + (238 - 250) * t)
-        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`
-      } else {
-        ctx.fillStyle = `rgba(${dotColor}, ${alpha})`
-      }
-      ctx.beginPath()
-      ctx.arc(d.x + d.ox, d.y + d.oy, 1.2 + d.glow * 1.8, 0, Math.PI * 2)
-      ctx.fill()
+      return
     }
+
+    window.clearTimeout(leaveTimer)
+    window.clearTimeout(enterTimer)
+    leaveTimer = 0
+    enterTimer = 0
+
+    if (!main || reduced.matches) {
+      main?.classList.remove('page-leaving', 'page-entering')
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      syncPage(nextPage, { syncHero: true, instantReveal: true, detailsId, prepareReveals: true })
+      return
+    }
+
+    if (activePage === 'home') {
+      main.classList.remove('page-leaving', 'page-entering')
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      syncPage(nextPage, { syncHero: true, instantReveal: false, detailsId, prepareReveals: true })
+      void main.offsetWidth
+      main.classList.add('page-entering')
+      enterTimer = window.setTimeout(() => {
+        enterTimer = 0
+        main.classList.remove('page-entering')
+      }, 600)
+      return
+    }
+
+    main.classList.remove('page-entering')
+    void main.offsetWidth
+    main.classList.add('page-leaving')
+
+    leaveTimer = window.setTimeout(() => {
+      leaveTimer = 0
+      main.classList.remove('page-leaving')
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      syncPage(nextPage, { syncHero: true, instantReveal: false, detailsId, prepareReveals: true })
+      if (nextPage !== 'home') {
+        void main.offsetWidth
+        main.classList.add('page-entering')
+        enterTimer = window.setTimeout(() => {
+          enterTimer = 0
+          main.classList.remove('page-entering')
+        }, 600)
+      }
+    }, 260)
   }
 
-  resize()
+  syncPage(initialPage, {
+    syncHero: false,
+    instantReveal: initialPage !== 'home',
+    detailsId: initialDetailsId,
+  })
 
-  // Visitors who turn off animations get still dots that don't react.
-  if (reduceMotion) {
-    draw(0)
-    window.addEventListener('resize', () => {
-      resize()
-      draw(0)
+  for (const link of routeLinks) {
+    link.addEventListener('click', event => {
+      const target = link.dataset.route as HeroPage | undefined
+      if (!target) return
+      event.preventDefault()
+      const nextHash = `#${target}`
+      if (location.hash !== nextHash) {
+        history.pushState(null, '', nextHash)
+      }
+      navigateTo(target)
     })
-    return
   }
 
-  window.addEventListener('resize', resize)
-  window.addEventListener(
-    'pointermove',
-    (e) => {
-      pointer.x = e.clientX
-      pointer.y = e.clientY
-    },
-    { passive: true },
-  )
-  const forgetPointer = () => {
-    pointer.x = -9999
-    pointer.y = -9999
-  }
-  document.documentElement.addEventListener('pointerleave', forgetPointer)
-  window.addEventListener('pointercancel', forgetPointer) // a finger started scrolling
-  window.addEventListener(
-    'pointerdown',
-    (e) => {
-      ripples.push({ x: e.clientX, y: e.clientY, start: performance.now() })
-      if (ripples.length > 5) ripples.shift()
-    },
-    { passive: true },
-  )
+  document.querySelector<HTMLButtonElement>('[data-scroll-top]')?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' })
+  })
 
-  const loop = (time: number) => {
-    draw(time)
-    requestAnimationFrame(loop)
+  window.addEventListener('hashchange', () => {
+    const resolved = resolveHash(location.hash)
+    if (resolved.page) {
+      navigateTo(resolved.page, resolved.detailsId)
+    }
+  })
+
+  return {
+    getActivePage: () => activePage,
   }
-  requestAnimationFrame(loop)
 }
 
-// The thin bar at the very top shows how far down the page you are.
-function initProgress() {
-  const bar = document.querySelector<HTMLElement>('.progress span')
-  if (!bar) return
-
-  let queued = false
-  const update = () => {
-    const max = document.documentElement.scrollHeight - window.innerHeight
-    bar.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`
-    queued = false
-  }
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!queued) {
-        queued = true
-        requestAnimationFrame(update)
-      }
-    },
-    { passive: true },
-  )
-  update()
-}
-
-// "I build web apps. / mobile apps. / ..." typing effect under your name.
-function initTyping() {
-  const el = document.querySelector<HTMLElement>('.typed')
-  const words = profile.typing
-  const line = el?.parentElement
-  if (!el || !line || words.length < 2 || reduceMotion) return
-
-  // Reserve the height of the longest word, so the text below doesn't jump up and down.
-  const reserveHeight = () => {
-    const shown = el.textContent
-    line.style.minHeight = ''
-    let tallest = 0
-    for (const w of words) {
-      el.textContent = w
-      tallest = Math.max(tallest, line.offsetHeight)
-    }
-    el.textContent = shown
-    line.style.minHeight = `${tallest}px`
-  }
-  reserveHeight()
-  document.fonts.ready.then(reserveHeight)
-  window.addEventListener('resize', reserveHeight)
-
-  let word = 0
-  let chars = words[0].length
-  let deleting = false
-
-  const tick = () => {
-    const current = words[word]
-    if (!deleting && chars === current.length) {
-      deleting = true
-      setTimeout(tick, 1800)
-      return
-    }
-    if (deleting && chars === 0) {
-      deleting = false
-      word = (word + 1) % words.length
-      setTimeout(tick, 250)
-      return
-    }
-    chars += deleting ? -1 : 1
-    el.textContent = words[word].slice(0, chars)
-    setTimeout(tick, deleting ? 35 : 75)
-  }
+function initClock() {
+  const clock = document.querySelector<HTMLTimeElement>('#clock')
+  if (!clock) return
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: profile.timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit',
+  })
+  function tick() { clock!.textContent = formatter.format(new Date()) }
   tick()
+  window.setInterval(tick, 1000)
 }
 
-// Fade elements in as they scroll into view.
-function initReveal() {
-  const elements = document.querySelectorAll('.reveal')
-  if (reduceMotion || !('IntersectionObserver' in window)) {
-    elements.forEach((el) => el.classList.add('is-visible'))
-    return
-  }
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue
-        entry.target.classList.add('is-visible')
-        observer.unobserve(entry.target)
-      }
-    },
-    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
-  )
-  elements.forEach((el) => observer.observe(el))
-}
-
-// Highlight the sidebar link of the section you're looking at.
-function initActiveNav() {
-  const links = document.querySelectorAll<HTMLElement>('[data-nav]')
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue
-        links.forEach((link) => link.classList.toggle('is-active', link.dataset.nav === entry.target.id))
-      }
-    },
-    { rootMargin: '-45% 0px -50% 0px' },
-  )
-  document.querySelectorAll('main section[id]').forEach((section) => observer.observe(section))
-}
-
-// A soft light follows the mouse inside cards.
-function initSpotlight() {
-  if (!finePointer || reduceMotion) return
-  document.querySelectorAll<HTMLElement>('.spot').forEach((card) => {
-    card.addEventListener('pointermove', (e) => {
-      const rect = card.getBoundingClientRect()
-      card.style.setProperty('--x', `${e.clientX - rect.left}px`)
-      card.style.setProperty('--y', `${e.clientY - rect.top}px`)
-    })
-  })
-}
-
-// Project cards are fanned out like a hand of cards (data-pos 0 is the front one).
-// Clicking a card at the back, or tabbing into it, swaps it to the front.
-function initCardStack() {
-  const cards = [...document.querySelectorAll<HTMLElement>('.stack .card')]
-  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.stack-tab')]
-  if (cards.length < 2) return
-
-  const syncTabs = (activeCard: HTMLElement) => {
-    const activeIdx = cards.indexOf(activeCard)
-    tabs.forEach((tab) => {
-      const active = Number(tab.dataset.cardIndex) === activeIdx
-      tab.classList.toggle('is-active', active)
-      tab.setAttribute('aria-pressed', String(active))
-    })
-  }
-
-  const bringToFront = (card: HTMLElement) => {
-    const pos = card.dataset.pos
-    if (pos && pos !== '0') {
-      const front = cards.find((c) => c.dataset.pos === '0')
-      if (front) front.dataset.pos = pos
-      card.dataset.pos = '0'
-    }
-    syncTabs(card)
-  }
-  cards.forEach((card) => {
-    card.addEventListener('click', () => bringToFront(card))
-    card.addEventListener('focusin', () => bringToFront(card))
-  })
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const card = cards[Number(tab.dataset.cardIndex)]
-      if (card) bringToFront(card)
-    })
-  })
-}
-
-// "Details" opens a popup with everything about the project.
-function initModal() {
-  const dialog = document.querySelector<HTMLDialogElement>('#project-modal')
-  const body = dialog?.querySelector<HTMLElement>('.modal-body')
-  if (!dialog || !body) return
-
-  document.querySelectorAll<HTMLButtonElement>('[data-project]').forEach((button) =>
+function initDialogs(getActivePage: () => HeroPage) {
+  const dialog = document.querySelector<HTMLDialogElement>('#project-modal')!
+  document.querySelectorAll<HTMLButtonElement>('[data-project]').forEach(button =>
     button.addEventListener('click', () => {
-      const index = Number(button.dataset.project)
-      const project = projects[index]
-      if (!project) return
-      body.innerHTML = projectModal(project, index)
+      dialog.innerHTML = projectModal(projects[Number(button.dataset.project)])
       dialog.showModal()
-      // The browser focuses the sticky close button, which can scroll the popup down.
-      // Focus the popup itself instead and start at the top (Tab still reaches the close button first).
-      dialog.focus({ preventScroll: true })
       dialog.scrollTop = 0
     }),
   )
+  document.querySelectorAll<HTMLElement>('.work-showcase').forEach(card =>
+    card.addEventListener('click', event => {
+      if (event.target instanceof Element && event.target.closest('button[data-project], a')) return
+      card.querySelector<HTMLButtonElement>('button[data-project]')?.click()
+    }),
+  )
+  const contact = document.querySelector<HTMLDialogElement>('#contact')!
+  const getInTouch = () => {
+    contact.showModal()
+    contact.scrollTop = 0
+    contact.querySelector<HTMLInputElement>('#f-name')?.focus({ preventScroll: true })
+  }
+  if (location.hash === '#contact') getInTouch()
+  window.addEventListener('hashchange', () => {
+    if (location.hash === '#contact') getInTouch()
+  })
+  contact.addEventListener('close', () => {
+    if (location.hash === '#contact') {
+      history.replaceState(null, '', `#${getActivePage()}`)
+    }
+  })
+  document.querySelectorAll('[data-contact]').forEach(button => button.addEventListener('click', getInTouch))
+  document.querySelectorAll('dialog').forEach(panel => {
+    panel.addEventListener('click', e => {
+      const target = e.target as Element
+      if (target.closest('[data-close]') || target === panel) panel.close()
+    })
+  })
 
-  // Close when clicking the dark area outside the popup, or the X button.
-  dialog.addEventListener('click', (e) => {
-    const target = e.target as Element
-    if (target === dialog || target.closest('[data-close]')) dialog.close()
+  window.addEventListener('keydown', e => {
+    if (!e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return
+    if (!['KeyK', 'KeyC', 'KeyM'].includes(e.code)) return
+    e.preventDefault()
+    if (e.code === 'KeyC') {
+      document.querySelector<HTMLButtonElement>('[data-copy]')?.click()
+    } else if (!document.querySelector('dialog[open]')) {
+      if (e.code === 'KeyK') openChat()
+      else getInTouch()
+    }
   })
 }
 
@@ -481,6 +351,7 @@ function initContactForm() {
   const setStatus = (text: string, type: 'info' | 'ok' | 'error') => {
     status.textContent = text
     status.dataset.type = type
+    if (form.closest('dialog[open]')) status.scrollIntoView({ block: 'nearest', behavior: 'instant' })
   }
 
   form.addEventListener('submit', async (e) => {

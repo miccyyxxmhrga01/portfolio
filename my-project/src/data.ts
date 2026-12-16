@@ -1,40 +1,32 @@
 import type { IconName } from './icons.ts'
 
-// ─────────────────────────────────────────────────────────────────────
-//  ✏️  EDIT THIS FILE to put your own info on the website.
-//  Every piece of text, every project and every link on the page
-//  comes from here. Save the file and the browser updates by itself.
-// ─────────────────────────────────────────────────────────────────────
+// Content shared by the portfolio, project dialogs and chat.
+const roles = ['AI Engineer', 'Full Stack Developer', 'UI Specialist']
 
 export const profile = {
   name: 'Mic Dahryl Caybin',
-  role: 'Web & Mobile Developer',
+  roles,
+  role: roles.join(', '),
   location: 'Sikatuna, Bohol, Philippines',
+  shortLocation: 'Bohol, PH',
+  timeZone: 'Asia/Manila',
 
-  // Shows the green "Available for new projects" badge. Set to false when you're fully booked.
+  // Shows the "Available for work" indicator. Set to false when you're fully booked.
   available: true,
-
-  // The words that type out after "I build ..." under your name.
-  typing: ['web apps.', 'mobile apps.', 'fast websites.', 'landing pages.'],
 
   intro:
     'I turn ideas into web and mobile apps that work well, run fast, and are accessible and easy for everyone to use.',
 
   about: [
-    'I’m Mic Dahryl, a 3rd-year Computer Science student from Sikatuna, Bohol, Philippines. I’ve been coding since my first year in college, and I’m still learning something new with every project.',
-    'I enjoy building web apps. What I like most is taking an idea and making it real: functional, efficient, accessible and easy to use.',
-    'I’ve built apps like SPOT for campus talent showcasing, Univia for campus organization management, Hiraya for calm daily quotes and time-capsule letters, and Axis, an offline-first AI voice assistant. If you have an idea you want to bring to life, I’d love to hear about it.',
+    'I’m a third-year Computer Science student from Sikatuna, Bohol. I build AI features, develop full-stack web and mobile apps, and design accessible interfaces.',
+    'For SPOT, I designed the screens students use to share their work. I also trained a model to recognize 14 talent categories in photos and built the API that connects it to the app.',
   ],
-
-  // Put your photo in the public/ folder (for example public/me.jpg) and write '/me.jpg'.
-  // Leave it empty to show your initials instead.
-  photo: 'my-photo.png',
 
   // Put your CV in the public/ folder (for example public/cv.pdf) and write '/cv.pdf'.
   // Leave it empty to hide the "Download CV" button.
   cvUrl: '',
 
-  email: 'caybinmicdahryl01@gmail.com',
+  email: 'caybinmicdahryl@gmail.com',
 
   // Contact form: create a free form at https://formspree.io and paste its ID here
   // (the part after /f/ in the form URL, for example 'xyzabcde').
@@ -53,55 +45,45 @@ export const profile = {
   ],
 }
 
-// Short facts in the bordered strip under your photo. Icons: the same names as in icons.ts (code, mapPin, graduation, ...).
 export const facts: Fact[] = [
-  { icon: 'code', value: 'Web & Mobile', label: 'Developer' },
   { icon: 'graduation', value: 'Computer Science', label: '3rd-year student' },
   { icon: 'mapPin', value: 'Sikatuna, Bohol', label: 'Philippines' },
 ]
 
-// Numbers shown in the same strip, after the facts. Nothing shows while this list is empty.
-// Add real numbers when you have them, for example:
-//   { value: 2, suffix: '+', label: 'Years coding' },
-//   { value: 5, label: 'Projects delivered' },
-export const stats: Stat[] = []
-
-// Shown as the "Stack" chips in the About section.
-export const skills: string[] = [
-  'Kotlin',
-  'Jetpack Compose',
-  'Android',
-  'React',
-  'TypeScript',
-  'JavaScript',
-  'HTML',
-  'CSS',
-  'Tailwind CSS',
-  'Vite',
-  'PWA',
-  'Supabase',
-  'Firebase',
-  'Cloudinary',
-  'Python',
-  'FastAPI',
-  'Flask',
-  'TensorFlow',
-  'Java',
-  'Three.js',
-  'Figma',
+// Each group becomes a column in the Lab section.
+export const skillGroups: { title: string; icon: IconName; items: string[] }[] = [
+  { title: 'AI & machine learning', icon: 'sparkles', items: ['TensorFlow', 'scikit-learn', 'Gemini API', 'Claude API', 'Ollama', 'Whisper'] },
+  { title: 'Frontend & UI', icon: 'monitor', items: ['TypeScript', 'React', 'Next.js', 'Tailwind CSS', 'Vite', 'PWA'] },
+  { title: 'UI design & motion', icon: 'pen', items: ['Figma', 'Design Systems', 'Accessibility', 'Framer Motion', 'WebGL', 'GLSL'] },
+  { title: 'Backend & APIs', icon: 'code', items: ['Node.js', 'Python', 'FastAPI', 'Flask', 'REST APIs', 'Stripe'] },
+  { title: 'Mobile', icon: 'phone', items: ['Android', 'Kotlin', 'Jetpack Compose', 'Java'] },
+  { title: 'Cloud & data', icon: 'database', items: ['PostgreSQL', 'Supabase', 'Firebase', 'Cloudinary', 'Vercel'] },
 ]
 
-// Your projects. Add new ones to this list as you finish them (copy SPOT's block as a starting point).
-// The first 3 are shown as fanned-out cards; any more are listed underneath.
-// To show a screenshot: put the image in public/projects/ and set image: '/projects/your-image.png'.
-// Projects without an image get a generated preview. Optional extras:
-//   device: 'phone'  → shows the preview/screenshot inside a phone (for mobile apps)
-//   hue: 45          → color of the generated preview (0–360: 0 red, 45 gold, 120 green, 210 blue, 270 purple)
-//   liveLabel: '...' → text on the live link button (default: 'View live site')
-//   logo: '/projects/your-logo.png' → small round app icon shown on the generated preview
-//   status: 'In progress' → small badge on the project; remove it when the project is finished
-//   codeUrl: '...'   → link to the source code (for example on GitHub)
+export const skills = skillGroups.flatMap(group => group.items)
+
+// The first five entries are featured. The rest appear in a compact list.
 export const projects: Project[] = [
+  {
+    title: 'Folio: Portfolio Builder & ATS Resume Studio',
+    category: 'Full Stack · Collaboration',
+    year: '2026',
+    status: 'Collaborated',
+    summary:
+      'A collaborative portfolio and ATS resume studio with 41 switchable templates, a live visual editor, and zero-signup /try sandbox.',
+    description:
+      'Collaborated on Folio, a Next.js 16 and React 19 editorial portfolio and ATS resume platform powered by a single structured content schema. Creators switch between 41 templates (21 free, 20 Pro) and 5 single-column PDF resume layouts in a live visual editor or zero-signup /try sandbox, publish immutable snapshots to custom domains, and track cookieless analytics alongside Supabase RLS, Stripe billing, and Claude AI writing assistance.',
+    highlights: [
+      '41 switchable portfolio templates across 7 classic & dedicated layout engines (including Monolith, Horizon, Edition, and Alloy)',
+      'Live visual editor & zero-signup /try sandbox with undo/redo, autosave, and desktop/tablet/mobile device previews',
+      '5 single-column ATS-parseable PDF resume layouts with named snapshots and server-side Claude writing assistant',
+      'Immutable snapshot publishing, verified custom domains via Vercel API, Stripe billing, and cookieless analytics',
+    ],
+    tech: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Supabase', 'Stripe', 'Claude API'],
+    image: '/projects/folio-preview.png',
+    codeUrl: 'https://github.com/disbandedfeelings/Folio',
+    hue: 155,
+  },
   {
     title: 'SPOT: Campus Talent App',
     category: 'Mobile App',
@@ -130,7 +112,7 @@ export const projects: Project[] = [
     category: 'Mobile & Web App',
     year: '2026',
     summary:
-      'An Android and web platform for BISU Balilihan campus organizations, unifying organization discovery, membership applications, document signing, and academic-year renewals.',
+      'Students at BISU Balilihan can find and join organizations, sign documents and renew memberships on Android or the web.',
     description:
       'Univia brings campus organizations together for students, officers, and coordinators at BISU Balilihan. Students discover chapters with smart matching, submit membership requests, view QR Student IDs, and message their organizations, while officers and coordinators manage posts, files, PDF document signing, and renewals across native Android and React web apps.',
     highlights: [
@@ -146,6 +128,7 @@ export const projects: Project[] = [
     codeUrl: 'https://github.com/miccyyxxmhrga01/univia-app',
     device: 'phone',
     hue: 265,
+    image: '/projects/univia-preview.png',
     logo: '/projects/univia-logo.png',
   },
   {
@@ -153,7 +136,7 @@ export const projects: Project[] = [
     category: 'Progressive Web App',
     year: '2026',
     summary:
-      'A calm bilingual (English & Tagalog) Progressive Web App delivering one sealed daily quote with a wax-seal reveal, live weather glassmorphism, and letters to your future self.',
+      'Open a daily quote in English or Tagalog, save a favorite and write a letter to your future self.',
     description:
       'Hiraya (from "hiraya manawari") is a calm, bilingual English and Tagalog daily reflection and time-capsule PWA crafted with Morning Sky-Blue glassmorphism and soft neumorphism. Instead of endless feeds, users break one sealed envelope each morning for an AI-generated or curated quote, save rare Golden Notes to a Keepsake jar with 9:16 story exports, and lock personal letters to their future self with iOS Web Push reminders.',
     highlights: [
@@ -209,107 +192,39 @@ export const projects: Project[] = [
     codeUrl: 'https://github.com/miccyyxxmhrga01/spot-ai-api',
     hue: 35,
   },
-  {
-    title: 'Caybin Dream House: 3D VPython Model',
-    category: '3D Graphics',
-    year: '2026',
-    summary:
-      'An interactive furnished two-storey 3D house built with VPython, complete with room cameras, daylight/golden-hour lighting, and a recessed pool.',
-    description:
-      'A two-storey architectural 3D scene built directly with Python’s VPython API and paired with an offline HTML/CSS control interface. Visitors can orbit freely, switch to interior room cameras, toggle the roof, and change lighting between daylight and golden hour—backed by 13 automated unit tests.',
-    highlights: [
-      'Furnished two-storey model with floor-to-ceiling glazing, oak entrance, balcony, and recessed pool',
-      'Room camera presets, roof visibility toggle, and daylight / golden-hour lighting switch',
-      'Pure Python 3D scene and HTTP server with zero custom JavaScript',
-      '13 unittest checks verifying geometry alignment, camera clearance, and form endpoints',
-    ],
-    tech: ['Python', 'VPython', 'HTML', 'CSS'],
-    codeUrl: 'https://github.com/miccyyxxmhrga01/3d-vpython-',
-    hue: 155,
-  },
-  {
-    title: 'Crystal Heart: WebGL Shader Animation',
-    category: 'Creative Web',
-    year: '2026',
-    summary:
-      'An interactive 3D WebGL particle animation built with Three.js, GSAP, and custom GLSL shaders with music playback.',
-    description:
-      'A creative coding experiment using Three.js, GSAP, and custom GLSL vertex and fragment shaders to animate a shimmering 3D crystal heart particle field in the browser, paired with an interactive music toggle.',
-    highlights: [
-      '1,500+ animated 3D particles driven by custom GLSL vertex and fragment shaders',
-      'Built with Three.js, GLTFLoader, and GSAP transitions',
-      'Interactive audio toggle and full-viewport responsive WebGL canvas',
-    ],
-    tech: ['JavaScript', 'Three.js', 'WebGL', 'GLSL', 'GSAP', 'HTML', 'CSS'],
-    codeUrl: 'https://github.com/miccyyxxmhrga01/Animation',
-    hue: 330,
-  },
-  {
-    title: 'Flower For You: CSS Night-Sky Scene',
-    category: 'Creative Web',
-    year: '2026',
-    summary:
-      'A single-file HTML and CSS animated night-sky flower scene with twinkling stars and layered botanical motion.',
-    description:
-      'A lightweight creative web showcase crafted inside a single self-contained HTML file using custom CSS gradients, a starlit backdrop, and layered flower animations—with zero external libraries or build tools.',
-    highlights: [
-      'Zero-dependency single-file HTML and CSS animation',
-      'Layered night-sky gradients, starfield, and smooth botanical keyframe motion',
-    ],
-    tech: ['HTML', 'CSS'],
-    codeUrl: 'https://github.com/miccyyxxmhrga01/flowr',
-    hue: 295,
-  },
-  {
-    title: 'Code Practice: Algorithms & Graphics Lab',
-    category: 'CS & Graphics',
-    year: '2026',
-    summary:
-      'A collection of Python and Java computer science exercises spanning data structures, algorithms, Pygame mini-games, and VPython 3D scenes.',
-    description:
-      'A personal computer science coding lab featuring algorithm and data-structure implementations in Python and Java alongside interactive graphics experiments built with Pygame and VPython, including solar system models, 3D city/highway scenes, and arcade prototypes.',
-    highlights: [
-      'Algorithm and data-structure practice in Python and Java',
-      'Interactive Pygame 2D prototypes including Pong, Paint, Catch, and Bounce',
-      '3D VPython scenes including solar system, city, and highway simulations',
-    ],
-    tech: ['Python', 'Java', 'Pygame', 'VPython'],
-    codeUrl: 'https://github.com/miccyyxxmhrga01/code-practice',
-    hue: 210,
-  },
 ]
 
-// What you offer clients. Icons: monitor, phone, rocket, cart, code, gauge, wrench.
+// What you offer clients. Icons: monitor, phone, rocket, cart, code, gauge, wrench, sparkles, pen, database.
 export const services: Service[] = [
   {
+    icon: 'sparkles',
+    title: 'AI features & assistants',
+    text: 'Custom LLM integrations, offline voice assistants, computer vision tagging, and grounded AI workflows.',
+  },
+  {
     icon: 'code',
-    title: 'Web apps',
-    text: 'Custom tools for your business, like dashboards, booking systems and member areas.',
+    title: 'Full-stack web apps',
+    text: 'End-to-end Next.js, React, TypeScript, and Supabase/PostgreSQL applications with auth, billing, and APIs.',
+  },
+  {
+    icon: 'pen',
+    title: 'UI engineering & design systems',
+    text: 'Editorial interfaces, accessible component libraries, tactile motion, and interactive WebGL/CSS visuals.',
   },
   {
     icon: 'phone',
     title: 'Mobile apps',
-    text: 'Android apps with accounts, real-time chat and notifications, built with Kotlin and Jetpack Compose.',
+    text: 'Native Android apps with Kotlin, Jetpack Compose, real-time messaging, and push notifications.',
   },
   {
-    icon: 'monitor',
-    title: 'Business websites',
-    text: 'A professional website that shows who you are, what you offer and how to reach you.',
-  },
-  {
-    icon: 'rocket',
-    title: 'Landing pages',
-    text: 'One focused page for a product, event or launch, designed to get sign-ups and sales.',
+    icon: 'database',
+    title: 'Backend APIs & cloud',
+    text: 'FastAPI, Flask, and Node.js services with row-level security, storage pipelines, and clean deployments.',
   },
   {
     icon: 'gauge',
-    title: 'Speed & SEO',
-    text: 'Make your current site faster, mobile-friendly and easier to find on Google.',
-  },
-  {
-    icon: 'wrench',
-    title: 'Care & updates',
-    text: 'Updates, backups and small changes so your website keeps running smoothly.',
+    title: 'Performance & accessibility',
+    text: 'Audit and optimize Core Web Vitals, keyboard navigation, contrast, and responsive layouts.',
   },
 ]
 
@@ -330,16 +245,7 @@ export const budgets: string[] = [
   'Not sure yet',
 ]
 
-// Reviews from real clients. The section stays hidden while this list is empty.
-// Example:
-//   { quote: 'Our new website brought in more customers in the first month.', name: 'Maria Santos', role: 'Owner, Sunrise Bakery' },
-export const testimonials: Testimonial[] = []
-
-// ─── Types (you don't need to change these) ──────────────────────────
-
 export type Fact = { icon: IconName; value: string; label: string }
-
-export type Stat = { value: number; suffix?: string; label: string }
 
 export type Project = {
   title: string
@@ -362,5 +268,3 @@ export type Project = {
 export type Service = { icon: IconName; title: string; text: string }
 
 export type Step = { title: string; text: string }
-
-export type Testimonial = { quote: string; name: string; role: string }

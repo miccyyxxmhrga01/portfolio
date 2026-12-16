@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 277 190" fill="none" aria-hidden="true">
+  <defs>
+    <radialGradient id="mc-metal" cx="205" cy="-18" r="263" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff"/>
+      <stop offset=".19" stop-color="#fffefa"/>
+      <stop offset=".218" stop-color="#ffefb4"/>
+      <stop offset=".234" stop-color="#ffbb54"/>
+      <stop offset=".247" stop-color="#ad5552"/>
+      <stop offset=".267" stop-color="#404270"/>
+      <stop offset=".304" stop-color="#4b78c2"/>
+      <stop offset=".349" stop-color="#a7dbff"/>
+      <stop offset=".43" stop-color="#f9fcff"/>
+      <stop offset=".53" stop-color="#ecf2ff"/>
+      <stop offset=".66" stop-color="#8d98b3"/>
+      <stop offset=".757" stop-color="#7b8399"/>
+      <stop offset=".895" stop-color="#b2b9ca"/>
+      <stop offset="1" stop-color="#fff"/>
+    </radialGradient>
+    <radialGradient id="mc-lower" cx="204" cy="82" r="121" gradientUnits="userSpaceOnUse">
+      <stop offset=".28" stop-color="#fff"/>
+      <stop offset=".51" stop-color="#f5f9ff"/>
+      <stop offset=".63" stop-color="#a0ccff"/>
+      <stop offset=".71" stop-color="#6c82b9"/>
+      <stop offset=".79" stop-color="#969db6"/>
+      <stop offset=".94" stop-color="#fdfdff"/>
+    </radialGradient>
+    <linearGradient id="mc-edge" x1="0" y1="0" x2=".2" y2="1">
+      <stop stop-color="#fff" stop-opacity=".73"/>
+      <stop offset=".5" stop-color="#c6cfff" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".47"/>
+    </linearGradient>
+  </defs>
+  <g stroke="url(#mc-edge)" stroke-width="1.1">
+    <path fill="url(#mc-metal)" d="M5 0H23Q29 0 32 5L83 82Q86 87 89 82L133 15Q143 0 161 0H222Q227 0 227 5V23Q227 28 222 28H175Q163 28 157 38L98 128Q94 134 87 134H84Q77 134 73 128L34 68Q29 61 29 70V179Q29 184 24 184H5Q0 184 0 179V5Q0 0 5 0Z"/>
+    <path fill="url(#mc-lower)" d="M142 83L161 54Q166 47 166 56V122Q166 156 201 156H266Q271 156 271 161V179Q271 184 266 184H197Q137 184 137 124V100Q137 91 142 83Z"/>
+    <path fill="#f8faff" d="M248 0H266Q271 0 271 5V23Q271 28 266 28H248Q243 28 243 23V5Q243 0 248 0Z"/>
+  </g>
+</svg>

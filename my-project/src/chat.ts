@@ -42,7 +42,7 @@ const answers: Answer[] = [
     question: 'How can I contact you?',
     keywords: ['contact', 'email', 'reach', 'hire', 'message', 'talk', 'call', 'touch'],
     answer: () =>
-      `Email ${firstName} at ${profile.email}, or use the inquiry form in the Contact section of this page.${profile.socials.length ? ` ${firstName} is also on ${profile.socials.map((s) => s.label).join(' and ')}.` : ''}`,
+      `Email ${firstName} at ${profile.email}, or use the inquiry form under “Get in touch”.${profile.socials.length ? ` ${firstName} is also on ${profile.socials.map((s) => s.label).join(' and ')}.` : ''}`,
   },
   {
     question: 'What tools do you use?',
@@ -110,7 +110,7 @@ function portfolioFacts() {
     'How working together goes:',
     ...steps.map((s, i) => `${i + 1}. ${s.title}: ${s.text}`),
     `Budget ranges offered in the inquiry form: ${budgets.join(', ')}. There are no fixed prices; a price is given after hearing about the project.`,
-    'The page has a Contact section with an inquiry form.',
+    'The Get in touch button opens an inquiry form.',
   ].join('\n')
 }
 
@@ -126,25 +126,23 @@ function format(text: string) {
 
 let openChatPanel = () => {}
 
-// Used by the Alt + K shortcut and the sidebar row.
+// Used by the Alt + K shortcut and the chat buttons.
 export function openChat() {
   openChatPanel()
 }
 
 export function initChat() {
-  const fab = document.querySelector<HTMLButtonElement>('.chat-fab')
-  const panel = document.querySelector<HTMLElement>('#chat')
+  const panel = document.querySelector<HTMLDialogElement>('#chat')
   const log = panel?.querySelector<HTMLElement>('.chat-log')
   const chips = panel?.querySelector<HTMLElement>('.chat-chips')
   const form = panel?.querySelector<HTMLFormElement>('.chat-form')
   const input = form?.querySelector<HTMLInputElement>('input')
   const send = form?.querySelector<HTMLButtonElement>('button')
-  if (!fab || !panel || !log || !chips || !form || !input || !send) return
+  if (!panel || !log || !chips || !form || !input || !send) return
 
   const turns: Turn[] = []
   let busy = false
   let greeted = false
-  let returnFocus: HTMLElement | null = null
 
   const addMessage = (role: Turn['role'], text: string) => {
     const el = document.createElement('div')
@@ -226,29 +224,16 @@ export function initChat() {
     ask(question)
   })
 
-  const setOpen = (open: boolean) => {
-    panel.hidden = !open
-    fab.setAttribute('aria-expanded', String(open))
-    document.documentElement.classList.toggle('chat-open', open)
-    if (open) {
-      returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : fab
-      if (!greeted) {
-        greeted = true
-        addMessage(
-          'bot',
-          `Hi! I'm ${firstName}'s assistant. Ask me about ${firstName}'s projects, skills or services, or pick a question below.`,
-        )
-      }
-      input.focus()
-    } else {
-      returnFocus?.focus()
+  openChatPanel = () => {
+    panel.showModal()
+    if (!greeted) {
+      greeted = true
+      addMessage(
+        'bot',
+        `Hi! I'm ${firstName}'s assistant. Ask me about ${firstName}'s projects, skills or services, or pick a question below.`,
+      )
     }
+    input.focus()
   }
-
-  openChatPanel = () => setOpen(true)
-  fab.addEventListener('click', () => setOpen(true))
-  panel.querySelector('.chat-close')?.addEventListener('click', () => setOpen(false))
-  panel.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') setOpen(false)
-  })
+  document.querySelectorAll('[data-chat]').forEach(button => button.addEventListener('click', openChat))
 }

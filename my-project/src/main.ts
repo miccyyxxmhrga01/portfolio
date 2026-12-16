@@ -1,4 +1,5 @@
 import './style.css'
+import './motion.css'
 import { profile } from './data.ts'
 import { renderPage } from './templates.ts'
 import { initInteractions } from './interactions.ts'
