@@ -1,7 +1,7 @@
 import { profile, projects, skillGroups, services, steps, budgets } from './data.ts'
 import type { Project, Step } from './data.ts'
-import brandMark from './caybin-mark.svg'
-import introMark from './caybin-mark.svg?raw'
+import brandMark from './caybin-mark.svg?raw'
+import introMark from './caybin-mark.svg'
 import { icon, skillIcon, socialIcon, type IconName } from './icons.ts'
 import activity from './activity.json'
 
@@ -17,7 +17,10 @@ function header() {
   return `
     <a class="skip" href="#main-content">Skip to content</a>
     <header class="mast">
-      <a class="monogram" href="#home" data-route="home" aria-label="${esc(profile.name)}, home"><img class="brand-mark" src="${brandMark}" alt="" width="277" height="190"><span class="brand-word">CAYBIN</span></a>
+      <a class="monogram" href="#home" data-route="home" aria-label="${esc(profile.name)}, home">
+        <span class="brand-mark" aria-hidden="true">${brandMark}</span>
+        <span class="brand-word">CAYBIN</span>
+      </a>
       <nav aria-label="Main" id="navigation">
         <a href="#home" data-route="home" aria-current="page">Home</a>
         <a href="#works" data-route="works">Works</a>
@@ -33,11 +36,16 @@ function header() {
 
 function introStage() {
   return `
-    <div class="intro-stage" role="presentation" aria-hidden="true">
+    <div class="intro-stage" role="presentation">
       <div class="intro-backdrop"></div>
-      <div class="intro-emblem">
-        <div class="intro-mark">${introMark}</div>
+      <div class="intro-reach" aria-hidden="true">
+        <video muted playsinline preload="none" disablepictureinpicture width="1920" height="768"></video>
       </div>
+      <div class="intro-glint"></div>
+      <div class="intro-emblem">
+        <div class="intro-mark"><img src="${introMark}" alt="" width="277" height="190"></div>
+      </div>
+      <button type="button" class="intro-skip">Skip intro ${icon('arrowRight')}</button>
     </div>`
 }
 

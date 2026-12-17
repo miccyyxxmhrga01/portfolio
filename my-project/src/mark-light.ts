@@ -2,6 +2,8 @@
 const STRIP_WIDTH = 512
 
 function lightStrip(ctx: CanvasRenderingContext2D) {
+  ctx.canvas.width = STRIP_WIDTH
+  ctx.canvas.height = 1
   const strip = ctx.createLinearGradient(0, 0, STRIP_WIDTH, 0)
   const stops: [number, string][] = [
     [0, '#191922'], [.12, '#42424c'], [.22, '#85848c'], [.256, '#cbccd2'],
@@ -16,19 +18,29 @@ function lightStrip(ctx: CanvasRenderingContext2D) {
   return ctx.getImageData(0, 0, STRIP_WIDTH, 1).data
 }
 
-// Precompute the curved surface from the actual SVG so the animated and
-// static silhouettes agree at every size. Only the light direction changes.
-function prepareSurface(ctx: CanvasRenderingContext2D, svg: SVGSVGElement) {
-  const box = svg.viewBox.baseVal
-  const scale = 2
-  const w = box.width * scale
-  const h = box.height * scale
-  ctx.canvas.width = w
-  ctx.canvas.height = h
+export function markShape(svg: SVGSVGElement) {
   const shape = new Path2D()
   for (const path of svg.querySelectorAll('path')) {
     shape.addPath(new Path2D(path.getAttribute('d') ?? ''))
   }
+  return shape
+}
+
+// Precompute the curved surface from the actual SVG so the animated and
+// static silhouettes agree at every size. Only the light direction changes.
+export function createChrome(target: HTMLElement, svg: SVGSVGElement, scale: number) {
+  if (typeof Path2D === 'undefined') return
+  const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return
+
+  const strip = lightStrip(ctx)
+  const box = svg.viewBox.baseVal
+  const w = box.width * scale
+  const h = box.height * scale
+  ctx.canvas.width = w
+  ctx.canvas.height = h
+  const shape = markShape(svg)
   ctx.setTransform(scale, 0, 0, scale, -box.x * scale, -box.y * scale)
   ctx.fill(shape)
   const frame = ctx.getImageData(0, 0, w, h)
@@ -44,7 +56,6 @@ function prepareSurface(ctx: CanvasRenderingContext2D, svg: SVGSVGElement) {
   ctx.fill(shape)
   ctx.restore()
   const heightMap = ctx.getImageData(0, 0, w, h).data
-  const strip = lightStrip(ctx)
   // Cache only the covered pixels for the frame loop. Sample the slope two
   // SVG units to either side, within the three-unit margin of the viewBox.
   const pixels = new Uint32Array(w * h)
@@ -69,10 +80,13 @@ function prepareSurface(ctx: CanvasRenderingContext2D, svg: SVGSVGElement) {
     count++
   }
 
+  target.append(canvas)
   return (progress: number) => {
-    const lightX = 0.48 + 0.19 * Math.cos(7 * progress)
-    const lightY = -0.34 - 0.13 * Math.sin(8 * progress)
-    const shift = 2.04 + 1.02 * progress
+    // Both the moving lights and the repeating strip meet at the loop point.
+    const angle = 2 * Math.PI * progress
+    const lightX = 0.48 + 0.19 * Math.cos(angle)
+    const lightY = -0.34 - 0.13 * Math.sin(angle)
+    const shift = 2.04 + progress
     for (let n = 0; n < count; n++) {
       const reflection = shift + horizontal[n] * lightX + vertical[n] * lightY + depth[n]
       const color = (Math.floor(reflection * STRIP_WIDTH) % STRIP_WIDTH) * 4
@@ -86,25 +100,36 @@ function prepareSurface(ctx: CanvasRenderingContext2D, svg: SVGSVGElement) {
   }
 }
 
-export function lightMonogram(mark: HTMLElement, signal: AbortSignal) {
-  const svg = mark.querySelector('svg')
-  const flight = mark.getAnimations?.().find(a => 'animationName' in a && a.animationName === 'intro-dock')
-  const hold = flight?.effect?.getTiming().delay
-  if (!svg || !flight || !hold || typeof Path2D === 'undefined') return
-
-  const canvas = document.createElement('canvas')
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })
-  if (!ctx) return
-  const render = prepareSurface(ctx, svg)
-  mark.append(canvas)
-
-  // Follow the CSS timeline, including its initial pause until first paint.
+export function initBrandHover(brand: HTMLElement, svg: SVGSVGElement) {
+  const link = brand.closest('a')
+  if (!link) return
+  const enabled = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
+  let render: ReturnType<typeof createChrome>
   let frame = 0
-  const draw = () => {
-    const progress = Math.min(1, Number(flight.currentTime) / hold)
-    render(progress)
-    if (progress < 1) frame = requestAnimationFrame(draw)
+  let last = 0
+  let phase = 0
+
+  const draw = (time: number) => {
+    if (last) phase = (phase + (time - last) / 1780) % 1
+    last = time
+    render?.(phase)
+    frame = requestAnimationFrame(draw)
   }
-  draw()
-  signal.addEventListener('abort', () => cancelAnimationFrame(frame), { once: true })
+  const stop = () => {
+    cancelAnimationFrame(frame)
+    frame = last = 0
+    brand.classList.remove('is-lit')
+  }
+  link.addEventListener('pointerenter', event => {
+    if (frame || !enabled.matches || event.pointerType === 'touch') return
+    render ??= createChrome(brand, svg, 1)
+    if (!render) return
+    brand.classList.add('is-lit')
+    frame = requestAnimationFrame(draw)
+  })
+  link.addEventListener('pointerleave', stop)
+  link.addEventListener('pointercancel', stop)
+  window.addEventListener('blur', stop)
+  document.addEventListener('visibilitychange', stop)
+  enabled.addEventListener('change', stop)
 }

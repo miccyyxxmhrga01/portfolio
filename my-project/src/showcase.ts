@@ -22,22 +22,8 @@ const PAGE_TITLES: Record<HeroPage, string> = {
 
 let currentPage: HeroPage = 'home'
 let hasExplicitPage = false
-let pulseTrigger: (() => void) | null = null
-let revealTrigger: ((instant?: boolean) => void) | null = null
 let pageTrigger: ((page: HeroPage, instantReveal?: boolean) => void) | null = null
 let pendingRevealInstant: boolean | null = null
-
-export function triggerHeroPulse(): void {
-  pulseTrigger?.()
-}
-
-export function revealHeroTitle(instant = false): void {
-  if (revealTrigger) {
-    revealTrigger(instant)
-  } else {
-    pendingRevealInstant = instant
-  }
-}
 
 export function setHeroPage(page: HeroPage, instantReveal?: boolean): void {
   currentPage = page
@@ -53,7 +39,7 @@ function mapWaterY(ny: number): number {
   return Math.min(1, Math.max(0, (ny - HORIZON) / (1 - HORIZON)))
 }
 
-export function initShowcase(initialPage: HeroPage = 'home', instantReveal = false): void {
+export function initShowcase(initialPage: HeroPage = 'home', instantReveal = false) {
   const screen = document.querySelector<HTMLElement>('.screen')
   if (!screen) return
 
@@ -182,14 +168,7 @@ export function initShowcase(initialPage: HeroPage = 'home', instantReveal = fal
     }
   }
 
-  pulseTrigger = () => {
-    if (!motionEnabled || !visible || document.hidden) return
-    pulseRemaining = PULSE_DURATION
-    pulse = 1
-    syncPlayback()
-  }
-
-  revealTrigger = (instant = false) => {
+  function revealTitle(instant = false): void {
     awaitingIntro = false
     if (instant || !motionEnabled) {
       reveal = 1
@@ -227,13 +206,13 @@ export function initShowcase(initialPage: HeroPage = 'home', instantReveal = fal
       pulse = 0.7
     }
 
-    revealHeroTitle(instantReveal)
+    revealTitle(instantReveal)
   }
 
   if (pendingRevealInstant !== null) {
     const requestedInstant = pendingRevealInstant
     pendingRevealInstant = null
-    revealTrigger(requestedInstant)
+    revealTitle(requestedInstant)
   }
 
   screen.addEventListener('pointerdown', event => {
@@ -386,4 +365,16 @@ export function initShowcase(initialPage: HeroPage = 'home', instantReveal = fal
   renderer.resize()
   redraw()
   syncPlayback()
+
+  return function drawEntrance(progress: number): void {
+    if (!awaitingIntro) return
+    if (progress >= 1) return revealTitle(true)
+
+    // Give the mark room to lift off, then carry the warm light across the
+    // lettering and its reflection. Keep the same light position on landing.
+    const t = Math.max(0, (progress - 0.25) / 0.75)
+    reveal = t * t * (3 - 2 * t)
+    arcSeconds = 1.6 * progress + 2.3 * reveal
+    redraw()
+  }
 }

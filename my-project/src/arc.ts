@@ -802,8 +802,9 @@ function createCanvas2DRenderer(canvas: HTMLCanvasElement): ArcRenderer {
     c.restore()
   }
 
+  const titleLayer = document.createElement('canvas').getContext('2d')
   const drawGlassTitle = (
-    c: CanvasRenderingContext2D,
+    target: CanvasRenderingContext2D,
     w: number,
     h: number,
     horizonY: number,
@@ -823,6 +824,18 @@ function createCanvas2DRenderer(canvas: HTMLCanvasElement): ArcRenderer {
     const boxW = tw * w
     const boxH = th * h
 
+    // Only the moving reveal needs a separate strip for the name and reflection.
+    const c = !subpage && reveal < 1 && titleLayer ? titleLayer : target
+    const top = Math.floor(boxY)
+    if (c !== target) {
+      const height = Math.ceil(2 * (horizonY - top))
+      if (c.canvas.width !== w) c.canvas.width = w
+      if (c.canvas.height !== height) c.canvas.height = height
+      c.clearRect(0, 0, w, height)
+      c.save()
+      c.translate(0, -top)
+    }
+
     const maxSize = Math.max(24, Math.round(boxH * (TITLE_MAX_FONT_PX / TITLE_TEX_H)))
     const fontSize = fitTitleFontSize(c, titleText, boxW * 0.86, maxSize)
     c.font = `700 ${fontSize}px "Inter Tight", Geist, sans-serif`
@@ -832,7 +845,7 @@ function createCanvas2DRenderer(canvas: HTMLCanvasElement): ArcRenderer {
     const inkPad = Math.max(8, fontSize * 0.08)
     const inkLeft = Math.max(boxX, centerX - measuredW * 0.5 - inkPad)
     const inkWidth = Math.min(boxW, measuredW + inkPad * 2)
-    const revealW = inkWidth * Math.min(1, Math.max(0, reveal))
+    const revealW = c === target ? inkWidth * reveal : inkWidth
     const crestScreenX = (lights.crest * 0.5 + 0.5) * w
     const titleY = boxY + boxH * 0.54
 
@@ -912,6 +925,19 @@ function createCanvas2DRenderer(canvas: HTMLCanvasElement): ArcRenderer {
     c.strokeStyle = 'rgba(244, 249, 255, 0.88)'
     c.strokeText(titleText, centerX, baselineY)
     c.restore()
+
+    if (c !== target) {
+      // Match the feathered leading edge in arc.frag across both surfaces.
+      const right = inkLeft + (1.36 * reveal - 0.18) * inkWidth
+      const edge = c.createLinearGradient(right - 0.14 * inkWidth, 0, right, 0)
+      edge.addColorStop(0, '#fff')
+      edge.addColorStop(1, 'transparent')
+      c.globalCompositeOperation = 'destination-in'
+      c.fillStyle = edge
+      c.fillRect(0, top, w, c.canvas.height)
+      c.restore()
+      target.drawImage(c.canvas, 0, top)
+    }
   }
 
   let smokePattern: CanvasPattern | null = null

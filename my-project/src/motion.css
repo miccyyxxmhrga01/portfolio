@@ -63,24 +63,82 @@
 @keyframes intro-fade {
   to { opacity: 0; }
 }
+@keyframes intro-glint {
+  0% { opacity: 0; transform: scale(0.08); }
+  20% { opacity: 1; transform: scale(0.86); }
+  100% { opacity: 0; transform: scale(1.65); }
+}
+@keyframes intro-reveal {
+  from { opacity: 0; scale: var(--reveal-scale, 0.58); }
+  to { opacity: 1; scale: 1; }
+}
 @keyframes intro-dock {
   from { transform: none; }
-  to { transform: translate3d(var(--dock-x), var(--dock-y), 0) scale(var(--dock-scale)); }
+  to { transform: translateX(var(--dock-x)) scale(var(--dock-scale)); }
+}
+@keyframes intro-lift {
+  from { translate: 0 0; }
+  to { translate: 0 var(--dock-y); }
+}
+@keyframes intro-dawn {
+  0% { transform: scale(1); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: scale(2.3); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .intro-active :is(.mast, .horizon-hairline, .hero-roles) { opacity: 0; }
+  .intro-active :is(.mast > *, .horizon-hairline, .hero-roles) { opacity: 0; }
+  .intro-active .intro-stage { --dock-time: 2400ms; }
   .intro-active .intro-stage:not(.is-playing) * { animation-play-state: paused; }
-  .intro-active .intro-backdrop {
-    animation: intro-fade 360ms var(--ease-out) calc(var(--intro-hold) + 260ms) both;
+  .intro-stage.is-reaching { --logo-delay: 440ms; }
+  .intro-stage.is-morphing {
+    --logo-delay: 2100ms;
+    --reveal-scale: 1;
   }
-  .intro-active .intro-emblem {
-    animation: fade-in 280ms ease both;
+  .intro-stage.is-reaching .intro-reach {
+    opacity: 1;
+    transition: opacity 640ms ease-out;
+  }
+  .intro-stage.is-reaching.is-playing .intro-reach {
+    opacity: 0;
+    transform: scale(1.06);
+    transition: opacity 1020ms ease-in-out 120ms, transform 1200ms ease-in-out;
+  }
+  .intro-stage.is-reaching.is-playing .intro-glint {
+    animation: intro-glint 1840ms ease-in-out both;
+  }
+  .intro-active .intro-morph {
+    animation: intro-fade 560ms ease-in-out var(--logo-delay) both;
+  }
+  /* Open the light from the crest out to the two flares on the horizon. */
+  .intro-stage.is-playing .intro-backdrop {
+    background: radial-gradient(ellipse 38% 58% at 50% 20%, transparent 15%, #000 100%);
+    transform-origin: 50% 20%;
+    animation: intro-dawn var(--dock-time) ease-in-out var(--intro-hold) both;
+  }
+  .intro-stage.is-playing .intro-backdrop::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #000;
+    animation: intro-fade calc(var(--dock-time) * 0.7) ease-in-out var(--intro-hold) both;
+  }
+  .intro-active .intro-skip {
+    animation: intro-fade 320ms ease calc(var(--intro-hold) + var(--dock-time) * 0.65) both;
   }
   .intro-active .intro-mark {
-    animation: intro-dock 620ms var(--ease-in-out) var(--intro-hold) both;
+    animation:
+      intro-reveal 940ms var(--ease-out) var(--logo-delay) both,
+      intro-lift var(--dock-time) cubic-bezier(0.37, 0, 0.23, 1) var(--intro-hold) both,
+      intro-dock var(--dock-time) cubic-bezier(0.46, 0, 0.34, 1) var(--intro-hold) both;
+  }
+  .intro-active .intro-mark img {
+    filter: drop-shadow(0 2px 10px #03081980);
   }
   /* Let the moving reflections settle into the static silver header mark. */
+  .intro-active .intro-mark img:has(+ canvas) {
+    animation: fade-in 320ms ease calc(var(--intro-hold) - 280ms) both;
+  }
   .intro-active .intro-mark canvas {
     animation: intro-fade 320ms ease calc(var(--intro-hold) - 240ms) both;
   }
@@ -88,7 +146,7 @@
     transform-origin: center;
     animation: grow-x 780ms var(--ease-expo) 60ms backwards;
   }
-  html.intro-done .brand-word {
+  html.intro-done :is(.brand-word, .menu-btn) {
     animation: fade-in 240ms var(--ease-expo) 0ms both;
   }
   html.intro-done .mast > :not(.monogram):not(.menu-btn) {

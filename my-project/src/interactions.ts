@@ -1,10 +1,4 @@
-import {
-  initShowcase,
-  revealHeroTitle,
-  setHeroPage,
-  triggerHeroPulse,
-  type HeroPage,
-} from './showcase.ts'
+import { initShowcase, setHeroPage, type HeroPage } from './showcase.ts'
 import { profile, projects } from './data.ts'
 import { projectModal } from './templates.ts'
 import { initMotion, preparePanelReveals } from './motion.ts'
@@ -44,8 +38,8 @@ export function initInteractions() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 
   const router = createRouter(initialPage, initialRoute.detailsId)
-  initShowcase(initialPage, !isHome || reduced.matches)
-  initIntro(() => triggerHeroPulse(), instant => revealHeroTitle(instant))
+  const drawEntrance = initShowcase(initialPage, !isHome || reduced.matches)
+  initIntro(drawEntrance)
   initClock()
   initMotion()
   initCursorLight()
