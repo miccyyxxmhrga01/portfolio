@@ -658,6 +658,23 @@ html.is-home .hero-stage {
   background: radial-gradient(ellipse at 28% 52%, rgba(16, 185, 129, 0.2), transparent 58%),
     radial-gradient(ellipse at 84% 22%, rgba(34, 211, 238, 0.14), transparent 58%), #030b0a;
 }
+[data-brand="Aion"] {
+  background: radial-gradient(ellipse at 24% 20%, rgba(81, 232, 255, 0.18), transparent 58%),
+    radial-gradient(ellipse at 84% 84%, rgba(194, 128, 255, 0.2), transparent 60%), #060714;
+}
+[data-brand="Selene"] .preview {
+  object-position: center;
+}
+[data-brand="Schedula"] {
+  background: #ffffff;
+}
+[data-brand="Flippyy"] {
+  background: linear-gradient(135deg, #eef2fa 0%, #e4ebf6 55%, #dce6f5 100%);
+}
+[data-brand="Flippyy"] .preview {
+  object-fit: contain;
+  object-position: center;
+}
 
 /* Inside-of-the-app dual-panel UI showcases */
 .mock-stage {
@@ -709,6 +726,10 @@ html.is-home .hero-stage {
 .mock-axis {
   border-color: rgba(45, 212, 191, 0.22);
   background: linear-gradient(160deg, rgba(8, 22, 22, 0.94), rgba(4, 11, 11, 0.97));
+}
+.mock-aion {
+  border-color: rgba(139, 92, 246, 0.28);
+  background: linear-gradient(160deg, rgba(13, 16, 36, 0.95), rgba(6, 7, 18, 0.98));
 }
 .app-chrome {
   display: flex;
@@ -859,6 +880,11 @@ html.is-home .hero-stage {
   border-color: rgba(34, 211, 238, 0.32);
   background: rgba(16, 185, 129, 0.12);
 }
+.pill-violet {
+  color: #ddd6fe;
+  border-color: rgba(167, 139, 250, 0.34);
+  background: linear-gradient(135deg, rgba(81, 232, 255, 0.12), rgba(167, 139, 250, 0.18));
+}
 .mock-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -887,6 +913,11 @@ html.is-home .hero-stage {
   color: #a7f3d0;
   border-color: rgba(16, 185, 129, 0.42);
   background: rgba(16, 185, 129, 0.16);
+}
+.mock-aion .mock-tabs span.is-active {
+  color: #e9d5ff;
+  border-color: rgba(167, 139, 250, 0.44);
+  background: linear-gradient(135deg, rgba(81, 232, 255, 0.16), rgba(167, 139, 250, 0.2));
 }
 .mock-row {
   display: flex;
@@ -927,6 +958,8 @@ html.is-home .hero-stage {
 }
 .dot-gold { background: #fbbf24; box-shadow: 0 0 8px rgba(251, 191, 36, 0.65); }
 .dot-amber { background: #fb923c; box-shadow: 0 0 8px rgba(251, 146, 60, 0.65); }
+.dot-cyan { background: #51e8ff; box-shadow: 0 0 8px rgba(81, 232, 255, 0.65); }
+.dot-violet { background: #c280ff; box-shadow: 0 0 8px rgba(194, 128, 255, 0.65); }
 .mock-nav {
   margin-top: auto;
   display: grid;
@@ -1190,6 +1223,83 @@ html.is-home .hero-stage {
 .axis-code .str { color: #fde68a; }
 .axis-code .num { color: #fda4af; }
 .axis-hud .mock-tabs { margin-top: auto; }
+
+/* Aion inner HUD */
+.aion-stage {
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  background: radial-gradient(circle at 50% 48%, rgba(115, 162, 255, 0.14), rgba(6, 7, 20, 0.55) 74%);
+}
+.aion-stage .panel-head {
+  width: 100%;
+}
+.aion-cortex-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 148px;
+  height: 148px;
+  margin-block: 4px;
+}
+.aion-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(81, 232, 255, 0.28);
+  box-shadow: 0 0 24px rgba(115, 162, 255, 0.16), inset 0 0 18px rgba(194, 128, 255, 0.12);
+}
+.aion-ring.ring-2 {
+  inset: 12px;
+  border-style: dashed;
+  border-color: rgba(194, 128, 255, 0.38);
+}
+.aion-cortex-img {
+  position: relative;
+  z-index: 1;
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 28px rgba(81, 232, 255, 0.28), 0 0 42px rgba(194, 128, 255, 0.22);
+}
+.aion-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(115, 162, 255, 0.24);
+  background: linear-gradient(135deg, rgba(81, 232, 255, 0.08), rgba(194, 128, 255, 0.1));
+}
+.aion-banner > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.aion-banner .hud-kicker { color: #7dd3fc; }
+.aion-banner strong { font-size: 13px; color: #f5f3ff; }
+.aion-banner .hud-loc { color: rgba(221, 214, 254, 0.8); }
+.aion-stack-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.aion-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.03);
+}
+.aion-tile span { font-size: 10.5px; color: rgba(196, 181, 253, 0.72); }
+.aion-tile strong { font-size: 12px; color: #f5f3ff; }
+.aion-links {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.aion-links .mock-row { justify-content: flex-start; }
+.aion-hud .mock-tabs { margin-top: auto; }
 .preview { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
 .brand { width: 24%; height: auto; border-radius: 23%; box-shadow: 0 20px 45px #0005, 0 5px 10px #0002; }
 .work-stage .brand { width: clamp(110px, 16%, 184px); }

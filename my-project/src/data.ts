@@ -62,8 +62,89 @@ export const skillGroups: { title: string; icon: IconName; items: string[] }[] =
 
 export const skills = skillGroups.flatMap(group => group.items)
 
-// The first five entries are featured. The rest appear in a compact list.
+// The first nine entries are featured. The rest appear in a compact list.
 export const projects: Project[] = [
+  {
+    title: 'Aion: Local-First AI Memory Hub & 3D Cortex',
+    category: 'AI Systems & 3D Web App',
+    year: '2026',
+    summary:
+      'A local-first Markdown memory hub and MCP server for AI assistants, featuring an interactive Three.js 3D neural cortex, Smart Auto-Memory, and a Windows desktop app.',
+    description:
+      'Aion Memory connects Claude, Codex, Antigravity, ChatGPT, and Gemini to a single local UTF-8 Markdown vault with zero cloud lock-in. It pairs a Python stdio MCP server and Obsidian vault integration with a React + Three.js 3D neural cortex dashboard that maps notes and wikilink connections, generates 1-click Context Packs, and ships as a standalone WebView2 Windows desktop app.',
+    highlights: [
+      'Interactive Three.js 3D neural cortex mapping every vault note and pulsing directional wikilink connections',
+      'Local stdio MCP bridge exposing save, search, read, recent, and shared Smart Auto-Memory capture tools',
+      'Plain UTF-8 Markdown storage with atomic cross-process file locking and strict local security boundaries',
+      '1-Click Context Pack generator, live vault auto-refresh, and slide-over Markdown reader/editor',
+      'Bundled Windows desktop app (WebView2 + .NET) and optional Obsidian community plugin',
+    ],
+    tech: ['Python', 'TypeScript', 'React', 'Three.js', 'MCP', 'Vite', 'C#'],
+    codeUrl: 'https://github.com/miccyyxxmhrga01/aion-memory',
+    hue: 245,
+    logo: '/projects/aion-logo.svg',
+  },
+  {
+    title: 'Selene: Cinematic 3D Lunar Atlas',
+    category: 'Interactive 3D & WebGL',
+    year: '2026',
+    summary:
+      'A scroll-driven 3D WebGL 2 lunar atlas using NASA LROC imagery and LOLA elevation data to explore lunar phases and Apollo landing sites.',
+    description:
+      'Selene is a cinematic, scroll-driven atlas of the Moon powered by a custom WebGL 2 globe renderer and GLSL crater-shading fragment shader. Built over NASA LROC color and LOLA elevation maps with a Canvas 2D fallback, it guides visitors through four interactive chapters—Overview, Surface, Phases, and Apollo 11–17 landing sites—and compiles into a single self-contained offline HTML bundle.',
+    highlights: [
+      'Custom WebGL 2 sphere renderer and GLSL fragment shader shading craters from NASA LOLA elevation gradients',
+      'Four guided chapters covering Overview, Near/Far Surface, Lunar Phases, and all six Apollo landing sites',
+      'Smooth scroll, swipe, keyboard, and drag-to-rotate controls with optional ambient sound and reduced-motion support',
+      'Canvas 2D fallback renderer for browsers without WebGL 2 and a single-file offline standalone HTML build',
+    ],
+    tech: ['JavaScript', 'WebGL', 'GLSL', 'Vite', 'HTML', 'CSS'],
+    image: '/projects/selene-preview.png',
+    codeUrl: 'https://github.com/miccyyxxmhrga01/selene-cinematic-web',
+    hue: 220,
+  },
+  {
+    title: 'Schedula: Academic Class & Room Scheduling System',
+    category: 'Web App · UI Systems',
+    year: '2026',
+    summary:
+      'A pure-white, solar-lit academic scheduling app with a 7-page viewport-locked showcase, Admin/Faculty/Student portals, and a live 3-way conflict shield.',
+    description:
+      'SCHEDULA unifies academic class, faculty, and classroom scheduling inside a pure-white light-mode interface with warm solar-orange lighting motion. It pairs a 7-page viewport-locked showcase deck with isolated Admin, Faculty, and read-only Student workspaces, checking every class slot against room, instructor, and section overlaps in real time via reactive localStorage persistence with zero external backend.',
+    highlights: [
+      '7-page viewport-locked showcase deck (100dvh) with keyboard, wheel, and floating dock navigation',
+      'Live 3-way Conflict Shield catching classroom, faculty, and section overlaps with 1-click Auto-Resolve & Re-Scan',
+      'Dedicated Admin master timetable CRUD, Faculty teaching hub & change requests, and read-only Student portal',
+      'Pure-white solar lighting system with Framer Motion transitions, cursor spotlight halos, and zero-backend persistence',
+    ],
+    tech: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Framer Motion'],
+    image: '/projects/schedula-preview.png',
+    codeUrl: 'https://github.com/miccyyxxmhrga01/schedula',
+    hue: 24,
+  },
+  {
+    title: 'Flippyy: AI Flashcard Studio & Spaced-Repetition App',
+    category: 'AI · Mobile & Web App',
+    year: '2026',
+    summary:
+      'An offline-first AI flashcard PWA and native Android app that turns PDFs, slides, docs, and snapped photos into FSRS study decks and Anki exports.',
+    description:
+      'Flippyy is a Periwinkle Dawn neumorphic flashcard studio available as an installable PWA and Capacitor 7 Android APK. Upload PDF, PPTX, DOCX, or camera-snapped textbook and whiteboard photos to generate atomic Q&A, Cloze, KaTeX math, code-trace, and 2D Image Occlusion cards via Gemini AI, then study offline with FSRS spaced repetition, IndexedDB mirroring, optional Supabase sync, and client-side Anki .apkg export.',
+    highlights: [
+      'Multimodal ingestion of PDF, PPTX, DOCX, and snapped photos via the Gemini Interactions API with outline page-range scoping',
+      'Interactive 2D Image Occlusion editor, KaTeX math, syntax-highlighted code blocks, and subject-specific study lenses',
+      '3D flip study arena powered by ts-fsrs spaced repetition, Exam Cram mode, and an on-demand AI Coach',
+      'Offline-first IndexedDB storage (Dexie), queued photo outbox, optional Supabase sync, and offline Anki .apkg export',
+      'Wrapped into a native Android APK via Capacitor 7 with native camera capture and share-sheet exports',
+    ],
+    tech: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Gemini AI', 'Supabase', 'Capacitor', 'PWA'],
+    image: '/projects/flippyy-preview.svg',
+    liveUrl: 'https://flashcad-app.vercel.app',
+    liveLabel: 'Open app',
+    codeUrl: 'https://github.com/miccyyxxmhrga01/flashcad-app',
+    hue: 235,
+    logo: '/projects/flippyy-logo.png',
+  },
   {
     title: 'Folio: Portfolio Builder & ATS Resume Studio',
     category: 'Full Stack · Collaboration',

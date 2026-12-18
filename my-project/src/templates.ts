@@ -177,9 +177,59 @@ function axisShowcase() {
     </div>`
 }
 
+function aionShowcase() {
+  return `
+    <div class="app-mock mock-aion">
+      ${appChrome('Aion Memory · Local-First MCP & 3D Cortex', 'Obsidian · Three.js · MCP')}
+      <div class="app-panels">
+        <div class="mock-panel aion-stage">
+          <div class="panel-head">
+            <span class="panel-brand"><img src="/projects/aion-logo.svg" alt="" width="20" height="20" loading="lazy"><strong>Aion</strong></span>
+            <span class="mock-pill pill-violet"><i></i>MCP Live</span>
+          </div>
+          <div class="aion-cortex-wrap">
+            <span class="aion-ring ring-1"></span>
+            <span class="aion-ring ring-2"></span>
+            <img class="aion-cortex-img" src="/projects/aion-cortex.png" alt="" width="156" height="156" loading="lazy">
+          </div>
+          <span class="mock-pill pill-violet">Local Vault · 127.0.0.1 · Markdown</span>
+        </div>
+        <div class="mock-panel aion-hud">
+          <div class="aion-banner">
+            <div>
+              <span class="hud-kicker">Shared AI Vault</span>
+              <strong>Claude · Codex · Gemini</strong>
+            </div>
+            <span class="hud-loc">Local</span>
+          </div>
+          <div class="aion-stack-grid">
+            <div class="aion-tile"><span>MCP Bridge</span><strong>5 Stdio Tools</strong></div>
+            <div class="aion-tile"><span>Desktop</span><strong>WebView2 · .NET</strong></div>
+          </div>
+          <div class="aion-links">
+            <div class="mock-row">
+              <span class="row-dot dot-cyan"></span>
+              <div><strong>Core Memory</strong><span>"Linked via [[wikilinks]]"</span></div>
+            </div>
+            <div class="mock-row">
+              <span class="row-dot dot-violet"></span>
+              <div><strong>Context Pack</strong><span>"1-Click prompt export"</span></div>
+            </div>
+          </div>
+          <div class="mock-tabs">
+            <span class="is-active">3D Cortex</span><span>Memories</span><span>Connect</span>
+          </div>
+        </div>
+      </div>
+    </div>`
+}
+
 function projectArt(p: Project, stageClass = 'project-art') {
-  if (p.image) return `<div class="${stageClass}"><img loading="lazy" class="preview" src="${esc(p.image)}" alt=""></div>`
   const name = p.title.split(':')[0]
+  if (p.image) return `<div class="${stageClass}" data-brand="${esc(name)}"><img loading="lazy" class="preview" src="${esc(p.image)}" alt=""></div>`
+  if (name === 'Aion') {
+    return `<div class="${stageClass} mock-stage" data-brand="Aion" style="--hue:${p.hue ?? 245}" aria-hidden="true">${aionShowcase()}</div>`
+  }
   if (name === 'SPOT') {
     return `<div class="${stageClass} mock-stage" data-brand="SPOT" style="--hue:${p.hue ?? 45}" aria-hidden="true">${spotShowcase()}</div>`
   }
@@ -193,8 +243,8 @@ function projectArt(p: Project, stageClass = 'project-art') {
 }
 
 function works() {
-  const featured = projects.slice(0, 5)
-  const archived = projects.slice(5)
+  const featured = projects.slice(0, 9)
+  const archived = projects.slice(9)
   return `
     <section class="wrap page page-works" id="works" data-page-panel="works" aria-labelledby="page-title" hidden>
       <div class="works-stack">

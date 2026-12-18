@@ -5,7 +5,7 @@ My personal portfolio as an AI Engineer, Full Stack Developer, and UI Specialist
 ## Explore the site
 
 - **Home** features a rotating glass cube over three headlines. Use the arrows, side dots, or arrow keys while a slide control has focus. Click or tap the cube to pause or play. Each slide links to a section of the portfolio.
-- **Works** features four projects and lists the rest below. Each opens a dialog with details, technologies and available links.
+- **Works** features nine projects and lists the rest below. Each opens a dialog with details, technologies and available links.
 - **Lab** groups skills by discipline and includes expandable services and process sections.
 - **About** includes a biography, work availability, the time in Bohol, contact links and a dated GitHub contribution calendar.
 - **Contact Me** opens the Formspree inquiry form. **Ask me anything** opens the chat with built-in answers and optional AI responses.
