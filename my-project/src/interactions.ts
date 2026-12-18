@@ -38,7 +38,7 @@ export function initInteractions() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 
   const router = createRouter(initialPage, initialRoute.detailsId)
-  const drawEntrance = initShowcase(initialPage, !isHome || reduced.matches)
+  const drawEntrance = initShowcase(router.initialHero, !isHome || reduced.matches)
   initIntro(drawEntrance)
   initClock()
   initMotion()
@@ -52,7 +52,7 @@ export function initInteractions() {
 function createRouter(initialPage: HeroPage, initialDetailsId?: 'services' | 'process') {
   const root = document.documentElement
   const header = document.querySelector<HTMLElement>('.mast')
-  const menu = header?.querySelector<HTMLButtonElement>('.menu-btn')
+  const mobile = window.matchMedia('(max-width: 760px), (pointer: coarse) and (max-width: 1024px)')
   const navLinks = [...(header?.querySelectorAll<HTMLAnchorElement>('nav a[data-route]') ?? [])]
   const routeLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-route]')]
   const main = document.querySelector<HTMLElement>('main')
@@ -64,57 +64,69 @@ function createRouter(initialPage: HeroPage, initialDetailsId?: 'services' | 'pr
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 
   let activePage: HeroPage = initialPage
+  let viewportWidth = window.innerWidth
+  let alignedSection: HTMLElement | null = null
   let leaveTimer = 0
   let enterTimer = 0
 
-  const toggleMenu = (open: boolean) => {
-    if (!header || !menu) return
-    header.classList.toggle('expanded', open)
-    menu.setAttribute('aria-label', open ? 'Close menu' : 'Open menu')
-    menu.setAttribute('aria-expanded', String(open))
+  const selectPage = (page: HeroPage) => {
+    activePage = page
+    if (main) main.dataset.page = page
+    document.title =
+      page === 'home' ? `${profile.name} | ${profile.role}` : `${PAGE_TITLES[page]} | ${profile.name}`
+    for (const link of navLinks) {
+      if (link.dataset.route === page) link.setAttribute('aria-current', mobile.matches ? 'location' : 'page')
+      else link.removeAttribute('aria-current')
+    }
   }
 
   const updateScroll = () => {
     header?.classList.toggle('scrolled', window.scrollY > 24)
+    if (!mobile.matches || !root.classList.contains('is-mobile')) return
+    const mastHeight = header?.offsetHeight ?? 0
+    const marker = Math.max(mastHeight + 1, window.innerHeight * 0.32)
+    let current: HeroPage = 'home'
+    alignedSection = null
+    for (const panel of panels) {
+      const top = panel.getBoundingClientRect().top
+      if (top > marker) break
+      current = panel.dataset.pagePanel as HeroPage
+      if (Math.abs(top - mastHeight) <= 1) alignedSection = panel
+    }
+    if (current !== activePage) selectPage(current)
   }
 
-  if (header && menu) {
-    menu.addEventListener('click', event => {
-      const opening = !header.classList.contains('expanded')
-      toggleMenu(opening)
-      if (opening && event.detail === 0) navLinks[0]?.focus()
-    })
-    document.addEventListener('click', e => {
-      if (!(e.target instanceof Element && e.target.closest('.menu-btn'))) toggleMenu(false)
-    })
-    header.addEventListener('focusout', e => {
-      if (!header.contains(e.relatedTarget as Node | null)) toggleMenu(false)
-    })
-    window.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && header.classList.contains('expanded')) {
-        toggleMenu(false)
-        menu.focus()
-      }
-    })
-    window.matchMedia('(min-width: 761px)').addEventListener('change', () => toggleMenu(false))
+  const scrollToSection = (page: HeroPage, detailsId?: string, instant = false) => {
+    const target = document.getElementById(detailsId ?? page)
+    if (target instanceof HTMLDetailsElement) target.open = true
+    target?.scrollIntoView({ behavior: instant || reduced.matches ? 'instant' : 'smooth' })
   }
 
   window.addEventListener('scroll', updateScroll, { passive: true })
-  window.addEventListener('resize', updateScroll)
+  window.addEventListener('resize', () => {
+    // Preserve an aligned section after rotation without resetting mid-page reading.
+    if (mobile.matches && viewportWidth !== window.innerWidth) {
+      alignedSection?.scrollIntoView({ behavior: 'instant' })
+    }
+    viewportWidth = window.innerWidth
+    updateScroll()
+  })
 
   const syncPage = (
     page: HeroPage,
     options: { syncHero: boolean; instantReveal: boolean; detailsId?: 'services' | 'process'; prepareReveals?: boolean },
   ) => {
-    activePage = page
-    root.classList.toggle('is-home', page === 'home')
-    if (hero) hero.dataset.heroMode = page === 'home' ? 'home' : 'subpage'
-    if (main) main.dataset.page = page
+    // Phones share one continuous document. The canvas stays on the home scene.
+    const heroPage = mobile.matches ? 'home' : page
+    root.classList.toggle('is-mobile', mobile.matches)
+    root.classList.toggle('is-home', !mobile.matches && page === 'home')
+    if (hero) hero.dataset.heroMode = heroPage === 'home' ? 'home' : 'subpage'
+    selectPage(page)
 
     let activePanel: HTMLElement | null = null
     for (const panel of panels) {
       const match = panel.dataset.pagePanel === page
-      panel.hidden = !match
+      panel.hidden = !mobile.matches && !match
       if (match) activePanel = panel
     }
 
@@ -122,24 +134,18 @@ function createRouter(initialPage: HeroPage, initialDetailsId?: 'services' | 'pr
       preparePanelReveals(activePanel)
     }
 
-    if (heroRoles) heroRoles.hidden = page !== 'home' && page !== 'about'
-    if (heroSub) heroSub.hidden = page !== 'lab'
+    if (heroRoles) heroRoles.hidden = heroPage !== 'home' && heroPage !== 'about'
+    if (heroSub) heroSub.hidden = heroPage !== 'lab'
+    if (pageTitle) pageTitle.textContent = PAGE_TITLES[heroPage]
 
-    if (pageTitle) pageTitle.textContent = PAGE_TITLES[page]
-    document.title =
-      page === 'home' ? `${profile.name} | ${profile.role}` : `${PAGE_TITLES[page]} | ${profile.name}`
-
-    for (const link of navLinks) {
-      if (link.dataset.route === page) link.setAttribute('aria-current', 'page')
-      else link.removeAttribute('aria-current')
-    }
-
-    if (options.detailsId) {
+    if (mobile.matches) {
+      scrollToSection(page, options.detailsId, true)
+    } else if (options.detailsId) {
       const details = document.getElementById(options.detailsId)
       if (details instanceof HTMLDetailsElement) details.open = true
     }
 
-    if (page === 'about') {
+    if (mobile.matches || page === 'about') {
       const graph = document.querySelector<HTMLElement>('.scroller')
       if (graph) graph.scrollLeft = graph.scrollWidth
     }
@@ -147,12 +153,15 @@ function createRouter(initialPage: HeroPage, initialDetailsId?: 'services' | 'pr
     updateScroll()
 
     if (options.syncHero) {
-      setHeroPage(page, options.instantReveal)
+      setHeroPage(heroPage, options.instantReveal)
     }
   }
 
   const navigateTo = (nextPage: HeroPage, detailsId?: 'services' | 'process') => {
-    toggleMenu(false)
+    if (mobile.matches) {
+      scrollToSection(nextPage, detailsId)
+      return
+    }
 
     if (nextPage === activePage && !leaveTimer) {
       if (detailsId) {
@@ -218,6 +227,15 @@ function createRouter(initialPage: HeroPage, initialDetailsId?: 'services' | 'pr
     detailsId: initialDetailsId,
   })
 
+  mobile.addEventListener('change', () => {
+    window.clearTimeout(leaveTimer)
+    window.clearTimeout(enterTimer)
+    leaveTimer = enterTimer = 0
+    main?.classList.remove('page-leaving', 'page-entering')
+    if (!mobile.matches) window.scrollTo({ top: 0, behavior: 'instant' })
+    syncPage(activePage, { syncHero: true, instantReveal: true })
+  })
+
   for (const link of routeLinks) {
     link.addEventListener('click', event => {
       const target = link.dataset.route as HeroPage | undefined
@@ -243,6 +261,7 @@ function createRouter(initialPage: HeroPage, initialDetailsId?: 'services' | 'pr
   })
 
   return {
+    initialHero: mobile.matches ? 'home' as const : initialPage,
     getActivePage: () => activePage,
   }
 }

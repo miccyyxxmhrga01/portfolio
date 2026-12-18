@@ -69,7 +69,7 @@ export const projects: Project[] = [
     category: 'AI Systems & 3D Web App',
     year: '2026',
     summary:
-      'A local-first Markdown memory hub and MCP server for AI assistants, featuring an interactive Three.js 3D neural cortex, Smart Auto-Memory, and a Windows desktop app.',
+      'Share one local memory across AI assistants and explore connections between notes in 3D.',
     description:
       'Aion Memory connects Claude, Codex, Antigravity, ChatGPT, and Gemini to a single local UTF-8 Markdown vault with zero cloud lock-in. It pairs a Python stdio MCP server and Obsidian vault integration with a React + Three.js 3D neural cortex dashboard that maps notes and wikilink connections, generates 1-click Context Packs, and ships as a standalone WebView2 Windows desktop app.',
     highlights: [
@@ -89,7 +89,7 @@ export const projects: Project[] = [
     category: 'Interactive 3D & WebGL',
     year: '2026',
     summary:
-      'A scroll-driven 3D WebGL 2 lunar atlas using NASA LROC imagery and LOLA elevation data to explore lunar phases and Apollo landing sites.',
+      'Explore the Moon in 3D, follow its phases and find the Apollo landing sites using NASA imagery.',
     description:
       'Selene is a cinematic, scroll-driven atlas of the Moon powered by a custom WebGL 2 globe renderer and GLSL crater-shading fragment shader. Built over NASA LROC color and LOLA elevation maps with a Canvas 2D fallback, it guides visitors through four interactive chapters—Overview, Surface, Phases, and Apollo 11–17 landing sites—and compiles into a single self-contained offline HTML bundle.',
     highlights: [
@@ -99,7 +99,7 @@ export const projects: Project[] = [
       'Canvas 2D fallback renderer for browsers without WebGL 2 and a single-file offline standalone HTML build',
     ],
     tech: ['JavaScript', 'WebGL', 'GLSL', 'Vite', 'HTML', 'CSS'],
-    image: '/projects/selene-preview.png',
+    image: { src: '/projects/selene-preview.png', width: 1440, height: 900, alt: 'The Lunar Atlas with a sunlit 3D Moon' },
     codeUrl: 'https://github.com/miccyyxxmhrga01/selene-cinematic-web',
     hue: 220,
   },
@@ -108,7 +108,7 @@ export const projects: Project[] = [
     category: 'Web App · UI Systems',
     year: '2026',
     summary:
-      'A pure-white, solar-lit academic scheduling app with a 7-page viewport-locked showcase, Admin/Faculty/Student portals, and a live 3-way conflict shield.',
+      'Build class timetables and spot conflicts between rooms, instructors and sections as you schedule.',
     description:
       'SCHEDULA unifies academic class, faculty, and classroom scheduling inside a pure-white light-mode interface with warm solar-orange lighting motion. It pairs a 7-page viewport-locked showcase deck with isolated Admin, Faculty, and read-only Student workspaces, checking every class slot against room, instructor, and section overlaps in real time via reactive localStorage persistence with zero external backend.',
     highlights: [
@@ -118,7 +118,7 @@ export const projects: Project[] = [
       'Pure-white solar lighting system with Framer Motion transitions, cursor spotlight halos, and zero-backend persistence',
     ],
     tech: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Framer Motion'],
-    image: '/projects/schedula-preview.png',
+    image: { src: '/projects/schedula-preview.png', width: 1024, height: 640, alt: 'Schedula showing three classes and a conflict check' },
     codeUrl: 'https://github.com/miccyyxxmhrga01/schedula',
     hue: 24,
   },
@@ -127,7 +127,7 @@ export const projects: Project[] = [
     category: 'AI · Mobile & Web App',
     year: '2026',
     summary:
-      'An offline-first AI flashcard PWA and native Android app that turns PDFs, slides, docs, and snapped photos into FSRS study decks and Anki exports.',
+      'Turn slides, PDFs and photos into flashcards, then study offline or export a deck to Anki.',
     description:
       'Flippyy is a Periwinkle Dawn neumorphic flashcard studio available as an installable PWA and Capacitor 7 Android APK. Upload PDF, PPTX, DOCX, or camera-snapped textbook and whiteboard photos to generate atomic Q&A, Cloze, KaTeX math, code-trace, and 2D Image Occlusion cards via Gemini AI, then study offline with FSRS spaced repetition, IndexedDB mirroring, optional Supabase sync, and client-side Anki .apkg export.',
     highlights: [
@@ -138,7 +138,7 @@ export const projects: Project[] = [
       'Wrapped into a native Android APK via Capacitor 7 with native camera capture and share-sheet exports',
     ],
     tech: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Gemini AI', 'Supabase', 'Capacitor', 'PWA'],
-    image: '/projects/flippyy-preview.svg',
+    image: { src: '/projects/flippyy-preview.svg', width: 1200, height: 560, alt: 'A coding flashcard on desktop and a diagram quiz on Android' },
     liveUrl: 'https://flashcad-app.vercel.app',
     liveLabel: 'Open app',
     codeUrl: 'https://github.com/miccyyxxmhrga01/flashcad-app',
@@ -151,7 +151,7 @@ export const projects: Project[] = [
     year: '2026',
     status: 'Collaborated',
     summary:
-      'A collaborative portfolio and ATS resume studio with 41 switchable templates, a live visual editor, and zero-signup /try sandbox.',
+      'A collaborative project for building a portfolio and résumé from the same content, with 41 portfolio templates.',
     description:
       'Collaborated on Folio, a Next.js 16 and React 19 editorial portfolio and ATS resume platform powered by a single structured content schema. Creators switch between 41 templates (21 free, 20 Pro) and 5 single-column PDF resume layouts in a live visual editor or zero-signup /try sandbox, publish immutable snapshots to custom domains, and track cookieless analytics alongside Supabase RLS, Stripe billing, and Claude AI writing assistance.',
     highlights: [
@@ -161,7 +161,7 @@ export const projects: Project[] = [
       'Immutable snapshot publishing, verified custom domains via Vercel API, Stripe billing, and cookieless analytics',
     ],
     tech: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Supabase', 'Stripe', 'Claude API'],
-    image: '/projects/folio-preview.png',
+    image: { src: '/projects/folio-preview.png', width: 1024, height: 576, alt: 'Three portfolio templates in Folio' },
     codeUrl: 'https://github.com/disbandedfeelings/Folio',
     hue: 155,
   },
@@ -170,7 +170,7 @@ export const projects: Project[] = [
     category: 'Mobile App',
     year: '2026',
     summary:
-      'An Android app where students at Bohol Island State University show their talents, join events and connect with each other.',
+      'Bohol Island State University students share performances, discover talent and join campus events.',
     description:
       'SPOT is a social app made for the BISU campus. Students share photos, videos and stories of their talents, find events and communities, and message each other. Built with Kotlin and Jetpack Compose, using Supabase for accounts, the database and real-time chat, and Cloudinary for photos and videos.',
     highlights: [
@@ -209,7 +209,7 @@ export const projects: Project[] = [
     codeUrl: 'https://github.com/miccyyxxmhrga01/univia-app',
     device: 'phone',
     hue: 265,
-    image: '/projects/univia-preview.png',
+    image: { src: '/projects/univia-preview.png', width: 1280, height: 800, alt: 'Document signing on two Univia mobile screens' },
     logo: '/projects/univia-logo.png',
   },
   {
@@ -228,7 +228,7 @@ export const projects: Project[] = [
       'Installable iOS & Android PWA with Web Push morning reminders, Supabase RLS sync, and offline support',
     ],
     tech: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Supabase', 'Gemini AI', 'PWA'],
-    image: '/projects/hiraya-preview.png',
+    image: { src: '/projects/hiraya-preview.png', width: 1280, height: 640, alt: 'A sealed envelope and the daily quote it reveals in Hiraya' },
     liveUrl: 'https://hiraya-app-xi.vercel.app',
     liveLabel: 'Open app',
     codeUrl: 'https://github.com/miccyyxxmhrga01/hiraya-app',
@@ -240,7 +240,7 @@ export const projects: Project[] = [
     category: 'Desktop & AI App',
     year: '2026',
     summary:
-      'A Windows voice assistant with a glowing 3D talking orb that runs offline using local speech recognition, neural voices, and Gemma 3.',
+      'Control Windows and talk to a voice assistant that runs speech recognition and Gemma 3 offline.',
     description:
       'Axis (formerly Nexa) is a voice-first desktop AI assistant whose language model, speech recognition, and neural voices run locally on Windows with no internet required. When online, it can also search the web or connect to Groq, Gemini, and Claude, while showing weather, tables, and code in a hologram-style HUD.',
     highlights: [
@@ -336,7 +336,7 @@ export type Project = {
   description: string
   highlights?: string[]
   tech: string[]
-  image?: string
+  image?: { src: string; width: number; height: number; alt: string }
   liveUrl?: string
   liveLabel?: string
   codeUrl?: string

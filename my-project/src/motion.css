@@ -46,9 +46,6 @@
   from { transform: translateX(-130%) skewX(-22deg); }
   to { transform: translateX(395%) skewX(-22deg); }
 }
-@keyframes beat {
-  to { transform: scale(1, 0.33); }
-}
 @keyframes twist {
   50% { transform: rotate(25deg) scale(1.16); }
 }
@@ -87,7 +84,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .intro-active :is(.mast > *, .horizon-hairline, .hero-roles) { opacity: 0; }
+  .intro-active :is(.mast > *, .horizon-hairline, .hero-roles, .hero-work-link) { opacity: 0; }
   .intro-active .intro-stage { --dock-time: 2400ms; }
   .intro-active .intro-stage:not(.is-playing) * { animation-play-state: paused; }
   .intro-stage.is-reaching { --logo-delay: 440ms; }
@@ -146,15 +143,16 @@
     transform-origin: center;
     animation: grow-x 780ms var(--ease-expo) 60ms backwards;
   }
-  html.intro-done :is(.brand-word, .menu-btn) {
+  html.intro-done .brand-word {
     animation: fade-in 240ms var(--ease-expo) 0ms both;
   }
-  html.intro-done .mast > :not(.monogram):not(.menu-btn) {
+  html.intro-done .mast > :not(.monogram) {
     animation: arrive 640ms var(--ease-expo) 110ms backwards;
   }
   html.intro-done .hero-roles {
     animation: arrive 640ms var(--ease-expo) 220ms backwards;
   }
+  html.intro-done .hero-work-link { animation: fade-in 380ms ease 300ms backwards; }
 
   main.page-leaving {
     pointer-events: none;
@@ -195,8 +193,7 @@
     }
   }
 
-  details[open] .offerings,
-  .mast.expanded nav { animation: enter 320ms var(--ease-out); }
+  details[open] .offerings { animation: enter 320ms var(--ease-out); }
   dialog[open]::backdrop { animation: fade-in 240ms ease; }
   .chat .msg:not(.typing) { animation: enter 380ms var(--ease-out); }
 
@@ -256,24 +253,16 @@
     transition: border-color 240ms var(--ease-out), transform 240ms var(--ease-out);
   }
   .plate:hover,
-  .work-showcase:hover .work-plate {
+  .work-showcase:hover .work-stage {
     border-color: rgba(255, 255, 255, 0.34);
     border-top-color: rgba(255, 255, 255, 0.68);
     border-left-color: rgba(255, 255, 255, 0.46);
-  }
-  .work-showcase:hover .work-plate {
-    transform: translate3d(0, -2px, 24px);
   }
   .btn:hover::after { animation: sweep 680ms var(--ease-out); }
   [data-chat]:hover svg { animation: twist 540ms var(--ease-out); }
   :is(.modal-close, .chat-close):hover { transform: rotate(90deg); }
   .archive button:hover::after { transform: scaleX(1); }
   .archive button:hover span:first-child { transform: translateX(8px); }
-  .work-showcase:hover [data-brand="SPOT"] .brand,
-  .work-showcase:hover [data-brand="Univia"] .brand { transform: rotate(0deg) scale(1.06); }
-  .work-showcase:hover .wave i { animation: beat 720ms ease-in-out infinite alternate; }
-  .work-showcase:hover .wave i:nth-child(3n) { animation-delay: -420ms; }
-  .work-showcase:hover .wave i:nth-child(4n) { animation-delay: -800ms; }
   .chips li { transition: transform 240ms var(--ease-out), border-color 240ms var(--ease-out), background-color 240ms var(--ease-out); }
   .chips li:hover { transform: translateY(-3px); border-color: var(--edge); background: var(--raised); }
   .graph i { transition: transform 260ms var(--ease-out); }

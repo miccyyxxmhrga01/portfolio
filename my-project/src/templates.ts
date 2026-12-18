@@ -28,9 +28,6 @@ function header() {
         <a href="#about" data-route="about">About</a>
       </nav>
       <button type="button" class="contact-link" data-contact aria-haspopup="dialog">Contact Me</button>
-      <button type="button" class="menu-btn" aria-label="Open menu" aria-controls="navigation" aria-expanded="false">
-        ${icon('menu')}${icon('close')}
-      </button>
     </header>`
 }
 
@@ -51,7 +48,7 @@ function introStage() {
 
 function hero() {
   return `
-    <section class="hero" data-hero-mode="home" aria-label="Introduction">
+    <section class="hero" id="home" data-hero-mode="home" aria-label="Introduction">
       <div class="screen">
         <canvas class="arc-canvas" aria-hidden="true"></canvas>
         <div class="hero-stage">
@@ -63,6 +60,7 @@ function hero() {
               <p class="hero-sub" hidden>Skills and experience</p>
             </div>
           </div>
+          <a class="hero-work-link" href="#works" data-route="works">View my work ${icon('arrowDown')}</a>
         </div>
       </div>
     </section>`
@@ -224,9 +222,48 @@ function aionShowcase() {
     </div>`
 }
 
+// Keep the full app mockups in the dialogs and use compact covers in the gallery.
+function projectCover(p: Project, name: string) {
+  const logo = `<img loading="lazy" src="${esc(p.logo ?? '')}" alt="">`
+  if (name === 'Aion') {
+    return `
+      <div class="cover-name">${logo}Aion</div>
+      <img class="cover-cortex" loading="lazy" src="/projects/aion-cortex.png" alt="">
+      <svg viewBox="0 0 600 340" fill="none" aria-hidden="true">
+        <path stroke="#80dfff" stroke-opacity=".32" d="M-10 84 80 40l98 49 128-48 45-56M-10 42l90-2 30-58M-15 262l86 28 102-36 71 41 80-81 82 16M71 290l32 66m70-102 15 98m56-57 139 51M306 41l18 173M178 89l84-100"/>
+        <g fill="#aadaff"><circle cx="80" cy="40" r="3"/><circle cx="178" cy="89" r="2"/><circle cx="306" cy="41" r="4"/><circle cx="71" cy="290" r="2"/><circle cx="173" cy="254" r="4"/><circle cx="244" cy="295" r="2"/></g>
+      </svg>`
+  }
+  if (name === 'SPOT') {
+    return `
+      <div class="cover-name">${logo}SPOT</div>
+      <div class="cover-phone">
+        <strong>Campus feed</strong>
+        <div class="cover-event">${icon('music')}<b>Acoustic<br>Night</b></div>
+        <span>Music Guild</span>
+        <div class="cover-event"></div>
+      </div>`
+  }
+  const waves = Array.from({ length: 12 }, (_, i) =>
+    `<path d="M-5 170 Q55 ${65 + i * 18} 122 170 T250 170 T380 170 T505 170 T635 170"/>`
+  ).join('')
+  return `<svg viewBox="0 0 600 340" fill="none" stroke="#74f7db" stroke-opacity=".55">${waves}</svg>${logo}`
+}
+
 function projectArt(p: Project, stageClass = 'project-art') {
   const name = p.title.split(':')[0]
-  if (p.image) return `<div class="${stageClass}" data-brand="${esc(name)}"><img loading="lazy" class="preview" src="${esc(p.image)}" alt=""></div>`
+  if (p.image) {
+    const { src, width, height, alt } = p.image
+    const preview = `<img loading="lazy" class="preview" src="${esc(src)}" width="${width}" height="${height}" alt="${esc(alt)}">`
+    const art = stageClass === 'work-stage' ? preview : `
+      <a href="${esc(src)}" ${external} aria-label="Open full-size ${esc(name)} preview in a new tab">
+        ${preview}<span class="preview-expand">${icon('expand')}</span>
+      </a>`
+    return `<div class="${stageClass} screenshot" data-brand="${esc(name)}">${art}</div>`
+  }
+  if (stageClass === 'work-stage' && ['Aion', 'SPOT', 'Axis'].includes(name)) {
+    return `<div class="work-stage cover" data-brand="${name}" aria-hidden="true">${projectCover(p, name)}</div>`
+  }
   if (name === 'Aion') {
     return `<div class="${stageClass} mock-stage" data-brand="Aion" style="--hue:${p.hue ?? 245}" aria-hidden="true">${aionShowcase()}</div>`
   }
@@ -246,15 +283,16 @@ function works() {
   const featured = projects.slice(0, 9)
   const archived = projects.slice(9)
   return `
-    <section class="wrap page page-works" id="works" data-page-panel="works" aria-labelledby="page-title" hidden>
+    <section class="wrap page page-works" id="works" data-page-panel="works" aria-labelledby="works-title" hidden>
+      <h2 class="section-title" id="works-title">Works</h2>
       <div class="works-stack">
         ${featured.map((p, i) => `
           <article class="work-showcase">
             ${projectArt(p, 'work-stage')}
-            <div class="plate work-plate">
-              <h2><button type="button" data-project="${i}" aria-haspopup="dialog"><span>${esc(p.title.split(':')[0])}</span> ${icon('arrowUpRight')}</button></h2>
+            <div class="work-plate">
+              <h3><button type="button" data-project="${i}" aria-haspopup="dialog"><span>${esc(p.title.split(':')[0])}</span> ${icon('arrowUpRight')}</button></h3>
               <p>${esc(p.summary)}</p>
-              <p class="work-meta">${esc(p.tech.join(', '))}</p>
+              <p class="work-meta">${esc(p.tech.slice(0, 3).join('  ·  '))}</p>
             </div>
           </article>`).join('')}
       </div>
@@ -296,7 +334,8 @@ function lab() {
     { id: 'process', name: 'How I work', entries: steps },
   ]
   return `
-    <section class="wrap page page-lab" id="lab" data-page-panel="lab" aria-labelledby="page-title" hidden>
+    <section class="wrap page page-lab" id="lab" data-page-panel="lab" aria-labelledby="lab-title" hidden>
+      <h2 class="section-title" id="lab-title">Lab</h2>
       <div class="lab-grid">
         ${skillGroups.map(group => `
           <div class="lab-group">
@@ -348,7 +387,8 @@ function calendar() {
 
 function about() {
   return `
-    <section class="wrap page page-about" id="about" data-page-panel="about" aria-labelledby="page-title" hidden>
+    <section class="wrap page page-about" id="about" data-page-panel="about" aria-labelledby="about-title" hidden>
+      <h2 class="section-title" id="about-title">About</h2>
       <div class="about-grid">
         <div class="plate about-bio">
           <div class="bio-status">

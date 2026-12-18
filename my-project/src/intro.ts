@@ -51,6 +51,7 @@ export function initIntro(onDock?: (progress: number) => void): void {
 
   let timeout: number | undefined
   stage.addEventListener('click', finish, { signal })
+  window.addEventListener('scroll', finish, { signal, passive: true })
   window.addEventListener('keydown', event => {
     if (event.key === 'Tab') return finish()
     if (['Escape', 'Enter', ' '].includes(event.key)) {
